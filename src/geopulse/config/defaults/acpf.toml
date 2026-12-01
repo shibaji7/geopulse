@@ -1,0 +1,6 @@
+# AC power-flow coupling loop (geopulse.acpf.coupling.solve_coupled). Numerical settings only:
+# they make no physical claim, so they are status "setting".
+[acpf]
+mode     = { value = "single_pass", unit = "", status = "setting", source = "single_pass: one flow of information GIC -> dQ -> AC solve -> load check, no feedback; iterated: cancel tripped-load Q and re-solve until the bus voltages settle, max_iter is reached, or the tripped-load set repeats (limit cycle)" }
+max_iter = { value = 20, unit = "", status = "setting", source = "cap on iterations in iterated mode; reaching it is reported in the result metadata and logged as a WARNING" }
+v_tol    = { value = 1.0e-3, unit = "pu", status = "setting", source = "bus-voltage convergence tolerance of the iterated mode, as the largest change in any bus voltage between two iterations" }

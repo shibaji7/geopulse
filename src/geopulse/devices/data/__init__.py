@@ -1,1 +1,1 @@
-"""Package-data for :mod:`geopulse.devices` — YAML lookup tables."""
+"""Package-data for :mod:`geopulse.devices` — TOML lookup tables."""

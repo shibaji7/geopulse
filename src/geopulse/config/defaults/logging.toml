@@ -1,0 +1,7 @@
+# Logging: where the library's log lines go and how chatty they are.
+# Nothing is printed until geopulse.log.configure_logging (or the command line) is called.
+[logging]
+level  = { value = "WARNING", unit = "", status = "setting", source = "DEBUG, INFO, WARNING, ERROR or CRITICAL. WARNING shows only problems (an AC power flow that did not converge, a limit cycle, a table clamp); INFO adds one line per stage; DEBUG adds iteration detail. A command-line flag (-v, -vv, -q, --log-level) or configure_logging(level=...) wins over the GEOPULSE_LOG_LEVEL environment variable, which wins over this value" }
+file   = { value = "", unit = "", status = "setting", source = "path of a log file that receives the same lines (appended); empty means console only" }
+levels = { value = "", unit = "", status = "setting", source = "per-package levels, comma separated, for example acpf=DEBUG,solver=INFO (a package under geopulse, or its full name geopulse.acpf); empty means every package uses the level above" }
+format = { value = "%(asctime)s %(levelname)-7s %(name)s: %(message)s", unit = "", status = "setting", source = "the Python logging format string of the console and file lines" }

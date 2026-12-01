@@ -1,0 +1,10 @@
+# Transformer GIC susceptibility. These are order-of-magnitude PLACEHOLDERS (status "assumed"): ranked
+# correctly, but their absolute values must be calibrated before any published result (handoff spec,
+# section 10 items 1 and 2). Supplying your own value in a parameter file turns the status into
+# "override" and silences the AssumptionWarning; k_override on gic_to_reactive does the same per transformer.
+[devices]
+k_three_limb_core_Mvar_per_A   = { value = 0.3, unit = "Mvar/A", status = "assumed", source = "placeholder reactive-absorption coefficient K of a three-limb core in dQ = K |I_eff| V_pu; order of magnitude only, ranked three-limb < five-limb < shell-form < single-phase bank. Calibrate against the GIC literature (Kappenman; Overbye and Shetye; NERC TPL-007 data) before publishing" }
+k_five_limb_core_Mvar_per_A    = { value = 0.6, unit = "Mvar/A", status = "assumed", source = "placeholder reactive-absorption coefficient K of a five-limb core; order of magnitude only (see k_three_limb_core_Mvar_per_A)" }
+k_shell_form_Mvar_per_A        = { value = 0.8, unit = "Mvar/A", status = "assumed", source = "placeholder reactive-absorption coefficient K of a shell-form core; order of magnitude only (see k_three_limb_core_Mvar_per_A)" }
+k_single_phase_bank_Mvar_per_A = { value = 1.0, unit = "Mvar/A", status = "assumed", source = "placeholder reactive-absorption coefficient K of a single-phase bank; order of magnitude only (see k_three_limb_core_Mvar_per_A)" }
+harmonic_table_path            = { value = "builtin", unit = "", status = "assumed", source = "harmonic-injection table of half-cycle saturation. builtin is the shipped devices/data/harmonic_injection.toml, an order-of-magnitude placeholder (even harmonics dominate odd, susceptibility rises with core type) that must be recalibrated before publishing; give the path of your own calibrated table in the same format to replace it (relative paths are read from the current directory)" }

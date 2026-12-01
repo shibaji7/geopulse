@@ -31,26 +31,44 @@ The first match wins:
 1. a flag or argument: `-v` (INFO), `-vv` (DEBUG), `-q` (ERROR only),
    `--log-level LEVEL`; in Python `configure_logging(level="INFO")`;
 2. the environment variable `GEOPULSE_LOG_LEVEL`;
-3. a parameter set's `logging.level`, when you pass one to
-   `configure_logging(params)`;
+3. `logging.level` of your [parameters](parameters.md): a `[logging]` table in
+   the file given with `--params` (or named by a pipeline spec), or
+   `--set logging.level=DEBUG`;
 4. the default, `WARNING`.
 
 ```bash
-geopulse run run.yaml                      # warnings and errors only
-geopulse run run.yaml -v                   # one line per stage
-geopulse run run.yaml -vv --log-file run.log
-GEOPULSE_LOG_LEVEL=DEBUG geopulse run run.yaml
+geopulse run run.toml                      # warnings and errors only
+geopulse run run.toml -v                   # one line per stage
+geopulse run run.toml -vv --log-file run.log
+GEOPULSE_LOG_LEVEL=DEBUG geopulse run run.toml
 ```
 
 `--log-file` appends the same lines to a file in addition to the console.
 `-vv` also prints the traceback when a run fails.
 
+### In a parameter file
+
+```toml
+# my_params.toml
+[logging]
+level  = "INFO"
+file   = "outputs/run.log"          # the same lines are appended here; empty means console only
+levels = "acpf=DEBUG,solver=INFO"   # per-package levels; the others use `level`
+format = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
+```
+
+```bash
+geopulse run run.toml --params my_params.toml
+```
+
 ## In Python
 
 ```python
 import geopulse.log
+from geopulse.config import load_parameters
 
 geopulse.log.configure_logging(level="INFO")                  # console, stderr
+geopulse.log.configure_logging(load_parameters("my_params.toml"))  # level, file, levels, format from TOML
 geopulse.log.configure_logging(level="INFO", file="run.log")  # + a file
 geopulse.log.configure_logging(level="WARNING", levels="acpf=DEBUG,solver=INFO")
 geopulse.log.set_log_level("DEBUG", package="acpf")           # quick, per package

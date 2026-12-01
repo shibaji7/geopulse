@@ -9,7 +9,7 @@ plane-wave geoelectric field. About five minutes.
 GeoPulse ships as a normal Python package and needs **Python 3.11 or newer**.
 Pick the path that matches what you're doing:
 
-**1. Core only** — five dependencies, no plotting extras, no dev tools.
+**1. Core only** — four dependencies, no plotting extras, no dev tools.
 
 ```bash
 pip install geopulse
