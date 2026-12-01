@@ -28,9 +28,10 @@ import numpy as np
 
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012"
 
 # 1. Load network + Horton golden values for sanity anchors.
@@ -77,13 +78,14 @@ for nid, (n_ref, e_ref) in paper.items():
 #       assert per-node agreement within the paper's tolerance.
 
 # 4. Plot GIC-vs-angle for every substation.
+apply_style()
 fig, ax = plt.subplots(figsize=(9, 5))
 for nid, series in peak_per_theta.items():
     if all(v == 0.0 for v in series):
         continue
     ax.plot(theta_deg, series, "-o", ms=3, label=nid)
-ax.axvline(0, color="k", ls=":", alpha=0.3)
-ax.axvline(90, color="k", ls=":", alpha=0.3)
+ax.axvline(0, color=PALETTE["accent_grey"], ls=":", alpha=0.5)
+ax.axvline(90, color=PALETTE["accent_grey"], ls=":", alpha=0.5)
 ax.set_xlabel("E-field angle θ (° from north; 0=N, 90=E)")
 ax.set_ylabel("Substation GIC (A)  at E = 1 V/km")
 ax.set_title("Case 24: GIC vs. field-direction sweep (Horton EPRI21)")
@@ -91,5 +93,5 @@ ax.legend(fontsize=8, ncol=2)
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_24_pulkkinen_benchmark.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

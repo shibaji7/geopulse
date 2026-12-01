@@ -141,7 +141,7 @@ class TestParamsCommand:
         assert cli.main(["params"]) == 0
         out = capsys.readouterr().out
         assert "acpf.v_tol" in out and "devices.k_shell_form_Mvar_per_A" in out
-        assert "13 parameters: 5 assumed, 8 setting; fingerprint " in out
+        assert "15 parameters: 5 assumed, 10 setting; fingerprint " in out
 
     def test_status_filter(self, capsys):
         cli.main(["params", "--status", "assumed"])
@@ -194,7 +194,7 @@ class TestRunCommand:
         assert cli.main(["run", str(spec), "-v"]) == 0
         err = capsys.readouterr().err
         assert "Pipeline: source=synthetic" in err
-        assert "Parameters: 5 assumed, 8 setting (fingerprint " in err
+        assert "Parameters: 5 assumed, 10 setting (fingerprint " in err
 
     def test_the_parameter_file_named_by_the_spec_configures_logging(
         self, tmp_path, monkeypatch, capsys

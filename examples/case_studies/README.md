@@ -73,7 +73,7 @@ for f in examples/case_studies/case_*.py; do
 done
 ```
 
-Each script writes a PNG to `examples/output/` and prints headline
+Each script writes a PNG to `outputs/examples/` (git-ignored) and prints headline
 numbers to stdout.
 
 ## What to do with the ❌ NOT PRESENT cases

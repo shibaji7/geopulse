@@ -58,9 +58,9 @@ class TestRegistry:
             assert 40.0 < p.width_mm < 500.0, name
 
     def test_dpi_meets_venue_minimums(self):
-        # Print journals want >= 300; presentations tolerate 150.
+        # Print journals want >= 300; presentations and the docs preset tolerate 150.
         for name, p in PRESETS.items():
-            if name in {"agu_poster", "presentation"}:
+            if name in {"agu_poster", "presentation", "docs"}:
                 assert p.dpi >= 150
             else:
                 assert p.dpi >= 200

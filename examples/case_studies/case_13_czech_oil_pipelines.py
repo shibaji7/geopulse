@@ -29,9 +29,10 @@ import numpy as np
 from geopulse.geo import prime_vertical_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # 1. Pipeline: ~250 km oil pipe across Bohemia at 50° N (Družba pipeline
@@ -62,6 +63,7 @@ Y = net.assemble_network_admittance()
 Z = net.assemble_earthing_impedance()
 E_kVpkm_list = [1.0, 2.0, 3.0]
 
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
 for E_Vkm in E_kVpkm_list:
     V_th = net.compute_thevenin_voltages(ex_Vm=E_Vkm * 1e-3, ey_Vm=0.0)
@@ -77,5 +79,5 @@ ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_13_czech_pipeline.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

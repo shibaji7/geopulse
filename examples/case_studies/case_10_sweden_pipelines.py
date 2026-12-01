@@ -36,9 +36,10 @@ from geopulse.network.pipeline import (
     pipe_to_soil_voltage_analytic,
 )
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # 1. Pipeline geometry — a 200 km buried steel pipe running eastward at 58° N
@@ -90,9 +91,18 @@ print(f"relative error at peak:  {abs(peak_num - peak_ana) / peak_ana * 100:.3f}
 # ---------------------------------------------------------------------------
 # 4. Plot the two profiles overlaid.
 # ---------------------------------------------------------------------------
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(x_km, np.abs(V_ana), "k-", lw=2, label="Closed-form DSTL")
-ax.plot(x_km, np.abs(V_num), "ro", ms=4, label=f"π-section + LPM ({params.n_segments} seg)")
+ax.plot(x_km, np.abs(V_ana), color=PALETTE["deep_blue"], lw=2, label="Closed-form DSTL")
+ax.plot(
+    x_km,
+    np.abs(V_num),
+    color=PALETTE["accent_red"],
+    marker="o",
+    ls="none",
+    ms=4,
+    label=f"π-section + LPM ({params.n_segments} seg)",
+)
 ax.set_xlabel("Along-pipe distance (km)")
 ax.set_ylabel("|V pipe-to-soil| (V)")
 ax.set_title(f"Case 10: S. Sweden pipeline — L = {L_m / 1000:.0f} km, E = 1 V/km east")
@@ -100,5 +110,5 @@ ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_10_sweden_pipeline.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

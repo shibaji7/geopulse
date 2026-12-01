@@ -30,9 +30,10 @@ from geopulse.earth.base import ConductivityLayer
 from geopulse.earth.layered_1d import Layered1D
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. NERC reference E-field.
@@ -65,6 +66,7 @@ for sigma in sigma_Sm_list:
 # TODO: replace Horton grid with a bulk US 500 kV network file.
 
 # 3. Plot GIC vs σ.
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.loglog(sigma_Sm_list, peak_gic_A, "o-")
 ax.set_xlabel("Half-space σ (S/m)")
@@ -73,5 +75,5 @@ ax.set_title("Case 07: NERC benchmark GIC vs ground conductivity")
 ax.grid(True, which="both", alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_07_us_gannon_nerc.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

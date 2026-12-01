@@ -41,11 +41,18 @@ autodoc_default_options = {
     "undoc-members": False,
     "show-inheritance": True,
     "member-order": "bysource",
+    "ignore-module-all": True,  # document each object once, where it is defined (no re-exports)
 }
 autodoc_typehints = "description"  # types in the body, not the signature
+typehints_fully_qualified = (
+    True  # resolve a re-exported class (Uncertain, ACPFResult) to its one real definition
+)
 napoleon_numpy_docstring = True
 napoleon_google_docstring = False
 napoleon_use_rtype = False  # merge :rtype: into :returns:
+napoleon_use_ivar = (
+    True  # 'Attributes' sections become :ivar: fields, not duplicate attribute entries
+)
 
 # Suppress warnings from stub modules that intentionally raise
 # NotImplementedYetError on import-side attribute access.
@@ -113,6 +120,10 @@ html_context = {
 # Silence RTD-theme quirk: it warns on missing custom.css if _static empty.
 if not (Path(__file__).parent / "_static").exists():
     (Path(__file__).parent / "_static").mkdir(exist_ok=True)
+
+# NumPy-style "References" sections are numbered footnote lists that are not cited in the text; Sphinx
+# would warn about every one. Everything else (broken links, bad reST, ambiguous names) stays a warning.
+suppress_warnings = ["ref.footnote"]
 
 # --- Sphinx build knobs --------------------------------------------------
 # Fail hard on missing cross-references so we catch typos in autosummary.

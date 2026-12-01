@@ -72,6 +72,7 @@ CHECKED_GLOBS = [
 
 
 def main() -> int:
+    """Scan the checked files for a hard-coded version; return the process exit status."""
     checked_paths: list[Path] = []
     for pat in CHECKED_GLOBS:
         checked_paths.extend(ROOT.glob(pat))

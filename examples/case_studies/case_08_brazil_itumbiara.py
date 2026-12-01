@@ -32,9 +32,10 @@ from geopulse.efield.planewave import compute_efield_planewave
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 rng = np.random.default_rng(42)
 
@@ -74,17 +75,18 @@ print(f"  99th %ile = {np.percentile(peaks_A, 99):.2f} A")
 #       geopulse.metrics.exceedance.return_period(...) (WP4).
 
 # 3. Plot: input amplitude distribution + output peak-GIC distribution.
+apply_style()
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-axes[0].hist(amps_nT, bins=30, color="steelblue")
+axes[0].hist(amps_nT, bins=30, color=PALETTE["deep_blue"])
 axes[0].set_xlabel("Input B-field amplitude (nT)")
 axes[0].set_ylabel("count")
 axes[0].set_title("Case 08: input storm-strength distribution")
-axes[1].hist(peaks_A, bins=30, color="tomato")
+axes[1].hist(peaks_A, bins=30, color=PALETTE["accent_red"])
 axes[1].set_xlabel("Peak substation |GIC| (A)")
 axes[1].set_ylabel("count")
 axes[1].set_title("Peak-GIC distribution (proxy grid)")
 axes[1].set_yscale("log")
 fig.tight_layout()
 out = _OUT / "case_08_brazil_itumbiara.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

@@ -233,8 +233,9 @@ class TripCapableLoad:
     def current_magnitude_pu(self, v_pu: float) -> float:
         r"""Return the per-unit current magnitude for a given voltage.
 
-        For an active-power-only draw, per-unit apparent current at
-        unit power base is ``|S(V)| / V``, so:
+        The per-unit apparent current at unit power base is
+        ``|S(V)| / V`` with ``S = P + jQ`` from :meth:`current_draw`, so for
+        a purely active load:
 
         * pure constant-Z: :math:`I \propto V` (falls with V)
         * pure constant-I: :math:`I = \text{const}` (flat)

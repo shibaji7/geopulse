@@ -5,6 +5,13 @@ Auto-generated from NumPy-style docstrings in ``src/geopulse/``. Each
 module below expands to a dedicated page with all public classes,
 functions, and their signatures.
 
+A module that is still a stub (``network.railway``, ``solver.mna``,
+``devices.harmonics``, ``metrics.gic``, ``metrics.thd``, ``viz.timeseries``)
+has an open pull request that implements it; everything under
+``geopulse.future`` is planned. Both raise
+:class:`~geopulse.exceptions.NotImplementedYetError` when called, naming their
+roadmap work package. See :doc:`dev/adr/0002-stubs-live-in-future`.
+
 Top-level package
 -----------------
 
@@ -77,6 +84,7 @@ Conductor networks
    geopulse.network.pipeline
    geopulse.network.helpers
    geopulse.network.loads
+   geopulse.network.railway
 
 Circuit solvers
 ---------------
@@ -88,6 +96,7 @@ Circuit solvers
    geopulse.solver
    geopulse.solver.base
    geopulse.solver.nam
+   geopulse.solver.mna
 
 AC power flow (optional extra ``[acpf]``)
 -----------------------------------------
@@ -112,6 +121,18 @@ Devices
    geopulse.devices.base
    geopulse.devices.transformer
    geopulse.devices.blocker
+   geopulse.devices.harmonics
+
+Metrics
+-------
+
+.. autosummary::
+   :toctree: api/_autosummary
+   :recursive:
+
+   geopulse.metrics
+   geopulse.metrics.gic
+   geopulse.metrics.thd
 
 Uncertainty quantification
 --------------------------
@@ -145,6 +166,8 @@ Visualisation
    geopulse.viz
    geopulse.viz.network_map
    geopulse.viz.presets
+   geopulse.viz.style
+   geopulse.viz.timeseries
 
 Planned capabilities (``geopulse.future``)
 ------------------------------------------

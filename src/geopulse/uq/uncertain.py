@@ -110,8 +110,9 @@ class Uncertain(Generic[T]):
 
         Raises
         ------
-        ValueError
-            If :attr:`distribution` is not one of the supported families.
+        DataError
+            If :attr:`distribution` is not one of the supported families, or
+            its parameters are missing (it is also a :class:`ValueError`).
         """
         if rng is None:
             rng = np.random.default_rng()

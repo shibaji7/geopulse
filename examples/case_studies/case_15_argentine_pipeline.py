@@ -33,9 +33,10 @@ from geopulse.geo import prime_vertical_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. Southern-cone pipeline: 500 km, ~-35 S.
 L_m = 500_000.0
@@ -87,6 +88,7 @@ print(f"peak |V| at end      = {np.max(np.abs(V_end_t)):.2f} V")
 #       1-in-100-year PSP swings.
 
 # 4. Plot.
+apply_style()
 fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
 axes[0].plot(b.time_s / 3600.0, Ey_t * 1e3)
 axes[0].set_ylabel("Ex (mV/m)")
@@ -98,5 +100,5 @@ axes[1].set_xlabel("time (hours)")
 axes[1].legend()
 fig.tight_layout()
 out = _OUT / "case_15_argentine_pipeline.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

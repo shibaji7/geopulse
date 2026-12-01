@@ -9,11 +9,13 @@ and verifies the per-substation ground GIC matches **Table VII** of
     IEEE Trans. Power Delivery, 27(4), 2368-2373 (2012).
 
 Reference values are stored in ``benchmarks/horton2012/expected_gic.csv``.
-Tolerance is ``rtol = 1e-2`` (1 %). With the WGS84 projection now enabled
-per-segment (matching Horton Appendix eqns A3/A7), the residual is
-dominated by Table VII's own 2-decimal rounding — the largest error sits
-on the smallest-magnitude entry (Sub 4 Northward ≈ 20 A, where ±0.005 A
-rounding = 0.03 % noise).
+Tolerance is ``rtol = 1e-2`` (1 %). With the WGS84 projection enabled
+per-segment (matching Horton Appendix eqns A3/A7), 11 of the 12 non-zero
+entries agree to better than 0.5 %. The largest relative error is 0.77 %,
+on the smallest-magnitude entry (Sub 4 Northward: expected 19.98 A, got
+19.83 A, an absolute error of 0.155 A). That is about 25 times more than
+Table VII's own 2-decimal rounding could explain (±0.005 A = 0.03 %), so it
+is real model-versus-benchmark difference whose cause has not been isolated.
 """
 
 from __future__ import annotations

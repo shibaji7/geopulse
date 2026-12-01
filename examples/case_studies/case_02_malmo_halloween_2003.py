@@ -31,9 +31,10 @@ from geopulse.earth.layered_1d import Layered1D
 from geopulse.earth.structured_2d import CoastalCorrection2D
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Land: Fennoscandian shield (~1e-4 S/m). Ocean: 200 m Baltic + shield.
@@ -76,6 +77,7 @@ print(f"\npeak substation |GIC| (proxy grid, 5 V/km east) = {np.max(np.abs(ng)):
 # TODO: drive with a real Uppsala magnetometer trace via INTERMAGNETSource.
 
 # 4. Plot.
+apply_style()
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 axes[0].plot(distances_km, Z_TE_amp, "o-")
 axes[0].set_xlabel("Distance from coast (km, + inland)")
@@ -89,5 +91,5 @@ axes[1].tick_params(axis="x", rotation=45)
 axes[1].set_title("Proxy grid LPM at 5 V/km east")
 fig.tight_layout()
 out = _OUT / "case_02_malmo_2003.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

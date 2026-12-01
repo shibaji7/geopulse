@@ -153,7 +153,7 @@ def pipe_to_soil_voltage_analytic(
     r"""Closed-form pipe-to-soil voltage for a uniform longitudinal E-field.
 
     Insulated-end boundary condition (no ground path except through the
-    coating shunt). Follows the standard DSTL result [1]_::
+    coating shunt). Follows the standard DSTL result [Boteler1997]_::
 
         V(x) = (E / γ) · sinh(γ · (x − L/2)) / cosh(γ · L / 2)
 
@@ -175,7 +175,7 @@ def pipe_to_soil_voltage_analytic(
 
     References
     ----------
-    .. [1] Boteler, D. H. (1997). Distributed-source transmission line theory
+    .. [Boteler1997] Boteler, D. H. (1997). Distributed-source transmission line theory
        for electromagnetic induction studies.
 
     Examples

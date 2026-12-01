@@ -58,7 +58,7 @@ squash-merge `(#N)` suffix land without tripping the check.)
   never blocks. This lets first-time contributors commit quickly
   without wrestling `type(scope): summary` mechanics.
 - **In CI**, the `Lint` job in
-  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs
+  [`.github/workflows/ci.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/ci.yml) runs
   `gitlint --commits base..HEAD` in **hard** mode on every PR. A
   malformed title on any branch commit blocks the merge. Fix by
   amending / rebasing the offending commit, then re-push.
@@ -310,7 +310,7 @@ duplicates it.
 ### Version-drift guardrail (`check-no-version-drift`)
 
 A pre-commit hook + CI step runs
-[`scripts/check_no_version_drift.py`](scripts/check_no_version_drift.py)
+[`scripts/check_no_version_drift.py`](https://github.com/shibaji7/geopulse/blob/main/scripts/check_no_version_drift.py)
 on every commit and every pipeline run. It fails if the current live
 version literal (read from `_version.py`) appears anywhere except
 `_version.py` itself or `CHANGELOG.md`.
@@ -326,7 +326,7 @@ that example on the next bump. The hook catches that at commit time.
   `README.md`, `ROADMAP.md`, `docs/**/*.md`, `docs/**/*.rst`,
   `docs/conf.py`, or `pyproject.toml` contains the live version.
 - **CI** — same script runs as an extra step in the `Lint (ruff +
-  mypy)` job in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+  mypy)` job in [`.github/workflows/ci.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/ci.yml).
   Catches anyone who bypassed pre-commit with `--no-verify`.
 
 **When it fires, you'll see:**
@@ -354,7 +354,7 @@ name a specific version. Preferred patterns:
 
 **When a waiver is genuinely needed:** add the file path to the
 `ALLOWED` set at the top of
-[`scripts/check_no_version_drift.py`](scripts/check_no_version_drift.py)
+[`scripts/check_no_version_drift.py`](https://github.com/shibaji7/geopulse/blob/main/scripts/check_no_version_drift.py)
 in the *same PR* that introduces the literal, with an inline comment
 explaining why the literal must live there and why keeping it
 in-sync manually is acceptable. Adding to `ALLOWED` is a real
@@ -387,7 +387,7 @@ Under the current model, releases are cut directly from `main`:
    (add `--prerelease` for alphas/betas/RCs).
 
 The OIDC-based publish workflow at
-[`.github/workflows/release.yml`](.github/workflows/release.yml)
+[`.github/workflows/release.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/release.yml)
 picks up the `v*` tag, builds sdist + wheel (both stamped with the
 version read from `_version.py`), and publishes to PyPI without any
 long-lived API tokens.

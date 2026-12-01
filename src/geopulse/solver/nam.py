@@ -180,7 +180,7 @@ class NAMSolver(Solver):
     Both names refer to the same algorithm: solve
     ``([Y^n] + [Y^e]) V = J^e``. NAM is the power-industry standard label
     (Boteler 2014); LPm is the derivation and label from Pirjola et al.
-    (2022) [1]_. This class uses the NAM label by default; set
+    (2022). This class uses the NAM label by default; set
     ``method_label="LPm"`` if you want that string echoed in the
     :class:`SolverResult` metadata for a publication that cites the
     Pirjola paper directly.

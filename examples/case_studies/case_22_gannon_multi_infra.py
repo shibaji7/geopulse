@@ -31,9 +31,10 @@ from geopulse.geo import prime_vertical_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # Common driving field: Gannon-scale peak inferred ~3 V/km east on the
@@ -88,6 +89,7 @@ print(f"[PIPE] peak |V pipe-to-soil| = {np.max(np.abs(psp_V)):.2f} V")
 # ---------------------------------------------------------------------------
 # 3. Plot: grid GIC bar + pipeline PSP profile side-by-side.
 # ---------------------------------------------------------------------------
+apply_style()
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 subs = [nid for i, nid in enumerate(r_g.node_ids) if diag_zg[i] > 0]
 axes[0].bar(subs, gic_grid_A[diag_zg > 0])
@@ -104,5 +106,5 @@ axes[1].grid(alpha=0.3)
 fig.suptitle(f"Common driving field: E = {E_east_Vm * 1e3:.1f} V/km east", y=1.02)
 fig.tight_layout()
 out = _OUT / "case_22_gannon_multi_infra.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

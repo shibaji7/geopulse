@@ -112,8 +112,8 @@ class EarthModel(abc.ABC):
 
         Raises
         ------
-        KeyError
-            If ``name`` is not registered.
+        UnknownNameError
+            If ``name`` is not registered (it is also a :class:`KeyError`).
         """
         from geopulse.earth.library import get_model
 

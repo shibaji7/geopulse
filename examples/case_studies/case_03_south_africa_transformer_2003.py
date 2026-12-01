@@ -36,9 +36,10 @@ from geopulse.efield.planewave import compute_efield_planewave
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Kaapvaal-craton-like resistive earth: 5e-4 S/m half-space.
@@ -85,6 +86,7 @@ print(f"8-h avg limit exceeded? {resp.metadata['avg_limit_exceeded']}")
 #       INTERMAGNETSource.
 
 # 6. Plot: E-field, GIC, temperatures.
+apply_style()
 fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True)
 axes[0].plot(b.time_s / 3600.0, Ey_t * 1e3)
 axes[0].set_ylabel("Ey (mV/m)")
@@ -93,11 +95,11 @@ axes[1].plot(b.time_s / 3600.0, np.abs(gic_A))
 axes[1].set_ylabel("|I| through winding (A)")
 axes[2].plot(b.time_s / 3600.0, resp.top_oil_C, label="Top oil")
 axes[2].plot(b.time_s / 3600.0, resp.hotspot_C, label="Hot spot")
-axes[2].axhline(240, color="k", ls="--", alpha=0.5, label="8-h limit 240 °C")
+axes[2].axhline(240, color=PALETTE["accent_grey"], ls="--", label="8-h limit 240 °C")
 axes[2].set_ylabel("Temperature (°C)")
 axes[2].set_xlabel("time (hours)")
 axes[2].legend(loc="upper right")
 fig.tight_layout()
 out = _OUT / "case_03_south_africa_2003.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

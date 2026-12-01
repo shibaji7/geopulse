@@ -30,9 +30,10 @@ import numpy as np
 
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. NZ North Island Maui pipeline is largely N-S. Model a 300 km N-S run.
 lat_start, lat_end = -37.5, -40.2  # Taranaki → Wellington
@@ -78,10 +79,15 @@ print("their E-W dominance implies an unexpected geometry / geology.")
 #       observed at multiple pipeline sites (Ingham 2018 Fig 5-7).
 
 # 3. Plot both PSP profiles.
+apply_style()
 fig, ax = plt.subplots(figsize=(9, 4))
 x_km = net.node_positions_m / 1000.0
-ax.plot(x_km, np.abs(r_north.node_voltages_V), "b-", label="E north-only (∥ pipe)")
-ax.plot(x_km, np.abs(r_east.node_voltages_V), "r-", label="E east-only (⊥ pipe)")
+ax.plot(
+    x_km, np.abs(r_north.node_voltages_V), color=PALETTE["deep_blue"], label="E north-only (∥ pipe)"
+)
+ax.plot(
+    x_km, np.abs(r_east.node_voltages_V), color=PALETTE["accent_red"], label="E east-only (⊥ pipe)"
+)
 ax.set_xlabel("Along-pipe distance (km)")
 ax.set_ylabel("|V pipe-to-soil| (V)")
 ax.set_title("Case 12: NZ N-S pipeline — E-direction sensitivity")
@@ -89,5 +95,5 @@ ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_12_nz_gas_pipeline.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

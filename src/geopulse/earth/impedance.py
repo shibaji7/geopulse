@@ -21,13 +21,13 @@ All three implement :meth:`Impedance.apply` and return ``(Ex_f, Ey_f)``. The
 
 HDF5 storage
 ------------
-=====  =========================  ==================
-Rank   Dataset shape              Recommended chunk
-=====  =========================  ==================
-1-D    ``(n_freq,)``              full
-2-D    ``(n_freq, 2, 2)``         full
-3-D    ``(n_freq, n_r, n_r, 2, 2)``  chunk on freq
-=====  =========================  ==================
+=====  ===============================  ==================
+Rank   Dataset shape                    Recommended chunk
+=====  ===============================  ==================
+1-D    ``(n_freq,)``                    full
+2-D    ``(n_freq, 2, 2)``               full
+3-D    ``(n_freq, n_r, n_r, 2, 2)``     chunk on freq
+=====  ===============================  ==================
 
 References
 ----------
@@ -136,7 +136,7 @@ class ScalarImpedance(Impedance):
 
     Notes
     -----
-    The applied relation is [1]_::
+    The applied relation (Wait 1954) is::
 
         E_x(ω) =  (Z(ω) / μ₀) · B_y(ω)
         E_y(ω) = -(Z(ω) / μ₀) · B_x(ω)

@@ -1,4 +1,13 @@
-"""
+"""Horton benchmark: the EPRI21 test grid against published GIC.
+
+Question: does GeoPulse reproduce the GIC that Horton et al. (2012) published for the EPRI21 test system, in a uniform 1 V/km field?
+
+Input: the 21-bus, 8-substation EPRI21 network (MATPOWER-GMD file), a uniform 1 V/km field first northward and then eastward, and the NAM solver. The reference is Table VII, stored in ``benchmarks/horton2012/expected_gic.csv``.
+
+Expect: agreement with Table VII within 1 % on every substation. Of the 12 non-zero entries, 11 agree to better than 0.5 %; the largest difference is 0.77 %, at Sub 4 northward (19.83 A against 19.98 A). The script prints the full comparison table.
+
+Output: grouped bars of the two sets of values, ``outputs/examples/case_23_horton_benchmark.png``.
+
 GeoPulse Case Study #23: Horton et al. (2012) EPRI21 Benchmark
 ================================================================
 
@@ -28,9 +37,10 @@ import numpy as np
 
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012"
 
 # ---------------------------------------------------------------------------
@@ -84,6 +94,7 @@ print(f"\nworst-case relative error: {worst:.3f} %  (Phase 2 target: <1 %)")
 # ---------------------------------------------------------------------------
 subs = [k for k in paper if paper[k] != (0.0, 0.0)]
 x = np.arange(len(subs))
+apply_style()
 fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
 for ax, table, idx, title in [
     (axes[0], north, 0, "Northward 1 V/km"),
@@ -96,9 +107,9 @@ for ax, table, idx, title in [
     ax.set_ylabel("GIC (A)")
     ax.set_title(f"Case 23: EPRI21 — {title}")
     ax.legend()
-    ax.axhline(0, color="k", lw=0.5)
+    ax.axhline(0, color=PALETTE["accent_grey"], lw=0.8)
 axes[1].set_xticks(x, subs, rotation=45)
 fig.tight_layout()
 out = _OUT / "case_23_horton_benchmark.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

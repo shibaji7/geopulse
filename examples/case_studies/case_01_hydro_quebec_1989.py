@@ -1,4 +1,13 @@
-"""
+"""Hydro-Quebec 1989: a storm-sized pulse on a proxy grid.
+
+Question: what electric field, GIC and transformer heating does a 1989-like magnetic disturbance produce over the Quebec shield?
+
+Input: a scaled pulse of about 2000 nT over about 15 minutes, a Quebec-region 1-D Earth model, and the Horton EPRI21 grid used as a topology proxy, because the real Hydro-Quebec grid is not distributed. The ``quebec_7layer`` model has five layers and unverified values.
+
+Expect: a peak eastward field of about 0.49 mV/m, a peak substation GIC of about 138 A on the proxy grid (at dc_sub5), a top-oil peak of 47.0 C and a hot-spot peak of 56.5 C. These are numbers for a proxy grid and a stand-in Earth model: they are not a reproduction of the 220 A measured at Radisson in 1989, and no agreement with it is claimed.
+
+Output: ``outputs/examples/case_01_hydro_quebec_1989.png``.
+
 GeoPulse Case Study #01: Hydro-Québec Blackout — 13 March 1989
 ================================================================
 
@@ -38,9 +47,10 @@ from geopulse.efield.planewave import compute_efield_planewave
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Québec-region earth (Precambrian shield, top-crust ~2.5e-4 S/m).
@@ -87,6 +97,7 @@ print(f"transformer hot-spot peak = {resp.metadata['peak_hotspot_C']:.1f} °C")
 #       SuperMAGSource.load(...) rather than the synthetic Gaussian.
 
 # 6. Plot: B, E, and the modelled per-substation GIC bar chart.
+apply_style()
 fig, axes = plt.subplots(3, 1, figsize=(9, 8))
 axes[0].plot(b.time_s / 60.0, b.bx_T * 1e9)
 axes[0].set_ylabel("Bx (nT)")
@@ -101,5 +112,5 @@ axes[2].set_ylabel("Substation GIC (A)")
 axes[2].tick_params(axis="x", rotation=45)
 fig.tight_layout()
 out = _OUT / "case_01_hydro_quebec_1989.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

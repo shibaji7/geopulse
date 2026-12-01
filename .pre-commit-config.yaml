@@ -120,12 +120,13 @@ repos:
         always_run: true
         stages: [pre-push]
 
-      # 3. Sphinx docs smoke check: verify the site still builds. Runs only
-      # on push. Doesn't use -W (RTD tolerates warnings and so should we);
-      # a real BUILD failure still fails this hook.
+      # 3. Sphinx docs check: the site builds with zero warnings. Runs only
+      # on push. -W turns warnings into errors (the build is warning-free);
+      # stale autosummary pages from another branch are cleared first.
+      # On failure, the warnings are in /tmp/gp_prepush_docs.log.
       - id: build-docs-check
-        name: sphinx-build docs (smoke check)
-        entry: bash -c 'sphinx-build -b html -q docs /tmp/gp_prepush_docs > /tmp/gp_prepush_docs.log 2>&1 && rm -rf /tmp/gp_prepush_docs'
+        name: sphinx-build docs (-W)
+        entry: bash -c 'rm -rf docs/api/_autosummary && sphinx-build -E -W --keep-going -b html -q docs /tmp/gp_prepush_docs > /tmp/gp_prepush_docs.log 2>&1 && rm -rf /tmp/gp_prepush_docs'
         language: system
         pass_filenames: false
         always_run: true
