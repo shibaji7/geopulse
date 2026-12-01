@@ -8,37 +8,25 @@ The top-level namespace intentionally exposes only the version string; heavy
 submodules are imported lazily on first attribute access to keep ``import
 geopulse`` fast (< 0.5 s cold start).
 
-Environment variables
----------------------
-``GEOPULSE_LOG_LEVEL``
-    loguru level for the default stderr sink. Default ``INFO``.
+Logging
+-------
+GeoPulse uses the standard :mod:`logging` module and never configures it:
+the ``geopulse`` logger only carries a ``NullHandler``, so importing the
+package prints nothing and leaves the host application's handlers alone.
+Ask for output with :func:`geopulse.log.configure_logging` or the
+``GEOPULSE_LOG_LEVEL`` environment variable on the command line.
 """
 
 from __future__ import annotations
 
-import os
-import sys
+import logging
 from typing import TYPE_CHECKING, Any
-
-from loguru import logger
 
 from geopulse._version import __version__
 
-__all__ = ["__version__", "logger"]
+__all__ = ["__version__"]
 
-# --- Configure the default loguru sink ------------------------------------
-# We remove loguru's built-in stderr handler so users see exactly one line
-# per log record, formatted with green timestamps and cyan call-site info.
-logger.remove()
-logger.add(
-    sys.stderr,
-    level=os.environ.get("GEOPULSE_LOG_LEVEL", "INFO"),
-    format=(
-        "<green>{time:HH:mm:ss}</green> | <level>{level: <8}</level> | "
-        "<cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - "
-        "<level>{message}</level>"
-    ),
-)
+logging.getLogger("geopulse").addHandler(logging.NullHandler())
 
 
 # --- Lazy submodule imports ----------------------------------------------
@@ -61,6 +49,9 @@ _LAZY_SUBMODULES = {
     "viz",
     "config",
     "cli",
+    "log",
+    "future",
+    "acpf",
 }
 
 
@@ -77,6 +68,7 @@ def __getattr__(name: str) -> Any:
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from geopulse import (  # noqa: F401
+        acpf,
         cli,
         config,
         constants,
@@ -84,7 +76,9 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
         earth,
         efield,
         exceptions,
+        future,
         io,
+        log,
         metrics,
         network,
         solver,

@@ -58,6 +58,7 @@ Approximation notes flagged to callers (spec §10)
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -72,6 +73,8 @@ from geopulse.devices.transformer import (
 from geopulse.exceptions import DataError
 from geopulse.network.loads import LoadState, TripCapableLoad
 from geopulse.uq.uncertain import Uncertain
+
+log = logging.getLogger(__name__)
 
 __all__ = [
     "CoupledResult",
@@ -243,8 +246,13 @@ def solve_coupled(
     harmonic_pct = _sum_harmonics_by_bus(transformers, harmonic_max_order)
     thd_pct = {bus: _rss_thd(row) for bus, row in harmonic_pct.items()}
 
+    log.info(
+        "solve_coupled(%s): %d transformer(s), %d load(s)", mode, len(transformers), len(loads)
+    )
+    log.debug("solve_coupled: dQ by bus [MVAr] = %s", delta_q_per_bus)
+
     if mode == "single_pass":
-        return _solve_single_pass(
+        result = _solve_single_pass(
             backend=backend,
             loads=loads,
             dt_s=dt_s,
@@ -252,16 +260,38 @@ def solve_coupled(
             harmonic_pct=harmonic_pct,
             thd_pct=thd_pct,
         )
-    return _solve_iterated(
-        backend=backend,
-        loads=loads,
-        dt_s=dt_s,
-        delta_q_per_bus=delta_q_per_bus,
-        harmonic_pct=harmonic_pct,
-        thd_pct=thd_pct,
-        max_iter=max_iter,
-        v_tol=v_tol,
+    else:
+        result = _solve_iterated(
+            backend=backend,
+            loads=loads,
+            dt_s=dt_s,
+            delta_q_per_bus=delta_q_per_bus,
+            harmonic_pct=harmonic_pct,
+            thd_pct=thd_pct,
+            max_iter=max_iter,
+            v_tol=v_tol,
+        )
+    _log_result(result, mode)
+    return result
+
+
+def _log_result(result: CoupledResult, mode: str) -> None:
+    """One INFO line for the outcome, WARNING for outcomes a user must not miss."""
+    log.info(
+        "solve_coupled(%s) done: %d iteration(s), AC converged=%s, unserved=%.3g MW",
+        mode,
+        result.iterations,
+        result.acpf.converged,
+        result.unserved_mw,
     )
+    if not result.acpf.converged:
+        log.warning(
+            "AC power flow did not converge: treated as a physical result (possible voltage collapse)"
+        )
+    if result.limit_cycle:
+        log.warning("limit cycle: the tripped-load set repeated; the iterated loop was stopped")
+    if str(result.metadata.get("termination", "")).startswith("max_iter"):
+        log.warning("iterated coupling hit max_iter before the voltages settled")
 
 
 # ---------------------------------------------------------------------------
@@ -398,6 +428,13 @@ def _solve_iterated(
         backend.inject_reactive(injection)
         acpf = backend.solve()
         load_states, unserved = _evaluate_loads(loads, acpf, thd_pct, dt_s)
+        log.debug(
+            "iteration %d: AC converged=%s, %d load(s) not connected, unserved=%.3g MW",
+            iteration,
+            acpf.converged,
+            sum(1 for lo in loads if lo.state is not LoadState.CONNECTED),
+            unserved,
+        )
 
         # Limit-cycle detection: hash the tripped-load id-set. An empty
         # tripped set is not a limit cycle — it's the trivial no-drama

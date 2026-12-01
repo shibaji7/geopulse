@@ -16,6 +16,7 @@ converted to Tesla at the loader boundary, per the SI-inside-the-core rule.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import numpy as np
@@ -25,6 +26,8 @@ from geopulse.exceptions import DataError
 from geopulse.sources.base import BFieldSource, BFieldTimeSeries
 
 __all__ = ["SyntheticSource"]
+
+log = logging.getLogger(__name__)
 
 _VALID_WAVEFORMS = frozenset({"gaussian_pulse", "step", "sinusoid"})
 
@@ -119,6 +122,7 @@ class SyntheticSource(BFieldSource):
         DataError
             If the time window is invalid.
         """
+        log.info("%s.load: window [%s, %s] s, dt=%s s", type(self).__name__, start_s, end_s, dt_s)
         if end_s <= start_s:
             raise DataError(f"end_s ({end_s}) must exceed start_s ({start_s})")
         if dt_s <= 0:
