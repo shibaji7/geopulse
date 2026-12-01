@@ -7,6 +7,137 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `geopulse.acpf.coupling.solve_coupled(...)` — fifth and final
+  subsystem of the AC-power-flow coupling programme (spec §6.1),
+  closing the loop from GIC → grid impact. Consumes per-transformer
+  neutral currents (from `NAMSolver`), applies
+  `gic_to_reactive` to produce a per-bus ΔQ map, runs the
+  caller-supplied `ACPFBackend` to solve the AC network, aggregates
+  `saturation_harmonics` into a per-bus RSS-THD, and evaluates every
+  caller-supplied `TripCapableLoad`. Returns a `CoupledResult`
+  carrying the AC solution, per-bus ΔQ / harmonics / THD, load
+  states, and unserved-MW aggregate.
+  - `mode="single_pass"` (default) — one flow of information, no
+    feedback.
+  - `mode="iterated"` — repeat with tripped-load Q compensated via a
+    negative reactive injection, until bus V converges within
+    `v_tol`, `max_iter` is reached, or the tripped-load set repeats
+    (limit cycle). Limit-cycle termination is reported explicitly
+    via `CoupledResult.limit_cycle=True` and a metadata note
+    (spec §6.1 makes the oscillating solution a first-class
+    physical result, not a solver failure).
+  - Documents two spec-called-out approximations in every result's
+    metadata: the injection-percentage-as-terminal-voltage-THD
+    simplification (spec §6.3, §10 item 2) and the P-cancellation
+    limitation of iterated mode (the pandapower net holds tripped
+    loads' P constant; only their Q is compensated).
+  - `TransformerContribution` frozen dataclass carries every
+    transformer's coupling-loop inputs (bus, neutral current, core
+    type, K override for autotransformers).
+  - `CoupledResult` frozen dataclass carries every output including
+    the `ACPFResult`, per-bus ΔQ / harmonics / THD maps, load
+    states, unserved MW, iteration count, and the limit-cycle flag.
+  - 16 new regression tests covering zero-GIC base-case reproduction
+    (spec §8 item 3), ΔQ / THD growth with GIC, multiple
+    transformers at the same bus summing correctly, duplicate-
+    transformer-id rejection, autotransformer-silently-skipped-from-
+    harmonics-sum (spec §10 item 3), load evaluation under normal
+    and collapse conditions, iterated-mode convergence and P-
+    cancellation caveat, unknown-mode rejection, and metadata
+    plumbing. Full suite grows to 302 passed / 2 skipped.
+
+- `geopulse.acpf` — first subsystem of the AC-power-flow coupling
+  programme (spec §5). New abstract base class `ACPFBackend` (with
+  `build` / `inject_reactive` / `solve` / `continuation`) plus small
+  frozen result dataclasses `ACPFResult`, `LoadDirection`, `PVCurve`.
+  Concrete `PandapowerBackend` implementation:
+  - Accepts a MATPOWER `.m` path (via `pandapower.converter.from_mpc`)
+    or an existing `pandapower.net` (deep-copied so caller state is
+    never mutated).
+  - `inject_reactive(delta_q)` adds one zero-P / non-zero-Q load per
+    bus for each `ΔQ` entry, with a well-known name so successive
+    calls replace the previous injection instead of accumulating.
+  - `solve()` returns a non-converged `ACPFResult` rather than raising
+    when Newton-Raphson diverges — spec §7 makes voltage collapse a
+    first-class physical result.
+  - `continuation()` is stubbed with `NotImplementedYetError` under
+    the `acpf-continuation-pf` work-package tag; the ABC still
+    requires it so the coupling loop (subsystem 5) can call it once
+    implemented.
+  - `pandapower>=3.0` sits behind a new `[acpf]` optional-dependency
+    extra. `import geopulse` continues to work without pandapower;
+    `PandapowerBackend()` raises `DataError` with a
+    `pip install geopulse[acpf]` install hint at instantiation time
+    if the dep is missing.
+  - `[all]` now includes `[acpf]`. Full ACPF path exercised by 25
+    new tests: ABC abstract-instantiation refusal, dataclass frozen
+    invariants, missing-dep behaviour, build from both a pandapower
+    net and a MATPOWER path, deep-copy semantics, zero-ΔQ base-case
+    reproduction, monotone V drop with ΔQ, idempotent replacement,
+    collapse-not-crash on unphysical injection, unknown-bus
+    rejection, and the continuation stub. `pytest.importorskip` on
+    `pandapower` at the top of the backend test file so a lean
+    install still runs the base-class tests cleanly.
+
+- `geopulse.devices.transformer.saturation_harmonics(i_gic_eff,
+  core_type, model="empirical", max_order=5)` — third subsystem of the
+  AC-power-flow coupling programme (spec §6.3). GIC-driven half-cycle
+  saturation → harmonic-current injection at the transformer terminal,
+  returned as `%` of fundamental for orders 1..`max_order` (fundamental
+  is always element 0 and equals 100.0). Empirical piecewise-linear
+  lookup on core-type-specific breakpoint tables shipped in
+  `src/geopulse/devices/data/harmonic_injection.yaml` — edit that
+  file to recalibrate without a code change. Values are placeholders
+  with the qualitative structure right (even harmonics dominate odd,
+  same core-type ordering as the K-factors) but absolute magnitudes
+  must be calibrated against the GIC literature before publication
+  (spec §10 item 2). `CoreType.AUTOTRANSFORMER` is deliberately absent
+  from the empirical table (spec §10 item 3) and raises `DataError`.
+  `model="analytical"` is a stub for the future B-H flux-integration
+  work package and raises `NotImplementedYetError`. 14 new regression
+  tests cover fundamental-always-100, even-dominate-odd, monotonic
+  growth with `|I_eff|`, core-type ordering, sign invariance, refused
+  autotransformer, stub-analytical-model, argument validation,
+  `max_order` shape and padding-with-zero for orders beyond the table,
+  and saturating extrapolation beyond the top breakpoint.
+- `geopulse.devices.transformer.CoreType` and
+  `gic_to_reactive(i_gic_eff, core_type, v_pu=1.0, k_override=None)` —
+  first subsystem of the AC-power-flow coupling programme
+  (`geopulse-acpf-coupling-handoff.md` §6.2). Linear GIC → reactive-
+  absorption model
+  ``ΔQ [MVAr] = K · |I_eff| · V_pu`` with a five-member core-type
+  enumeration (three-limb, five-limb, shell-form, single-phase bank,
+  autotransformer) and a module-level placeholder K-factor table
+  (`K_FACTOR_PLACEHOLDERS_MVAR_PER_A`) that is intentionally
+  order-of-magnitude only pending literature calibration. Autotransformer
+  effective-current weighting is a known-subtle calibration (spec §10
+  item 3), so `CoreType.AUTOTRANSFORMER` refuses to use a placeholder
+  and raises `DataError` if `k_override` is not supplied. Uncertainty
+  propagates automatically via `Uncertain`. Zero cost when all inputs
+  are deterministic. 13 new regression tests cover monotonicity,
+  core-type ordering, sign invariance, linearity in both `|I_eff|` and
+  `V_pu`, the `k_override` path, the autotransformer refusal, and
+  MC propagation.
+- `geopulse.network.loads.TripCapableLoad` (and `LoadState` enum) —
+  fourth subsystem of the AC-power-flow coupling programme
+  (`geopulse-acpf-coupling-handoff.md` §6.4). A voltage- and
+  harmonic-sensitive load primitive with ZIP decomposition (constant
+  power / constant current / constant impedance), an
+  undervoltage-plus-time-delay trip, an independent THD-plus-delay
+  trip, and an explicit `TRIPPED → RECONNECTING → CONNECTED` state
+  machine so that uncontrolled mass reconnection can be modelled as a
+  first-class hazard rather than an automatic side effect. Includes
+  `current_magnitude_pu(v_pu)` to verify the destabilising property of
+  constant-P load (I ∝ 1/V) vs constant-Z (I ∝ V). Contains
+  **mechanism only** — application-specific trip thresholds
+  (data-centre, hospital, aluminium smelter, etc.) belong in a
+  downstream study repository. 23 new regression tests cover ZIP
+  arithmetic, trip-threshold-plus-delay logic, transient dips that
+  recover before the delay expires, harmonic trips, sustained-voltage
+  reconnection, no-auto-reconnect configuration, immediate re-trip
+  after reconnect, and every input-validation path.
+
 ### Fixed
 - `PowerGridNetwork` now places `dc_sub1` and `dc_sub7` on the map
   (issue #22). Both nodes have no branch neighbours in the shipped

@@ -68,6 +68,7 @@ Conductor networks
    geopulse.network.powergrid
    geopulse.network.pipeline
    geopulse.network.helpers
+   geopulse.network.loads
 
 Circuit solvers
 ---------------
@@ -79,6 +80,18 @@ Circuit solvers
    geopulse.solver
    geopulse.solver.base
    geopulse.solver.nam
+
+AC power flow (optional extra ``[acpf]``)
+-----------------------------------------
+
+.. autosummary::
+   :toctree: api/_autosummary
+   :recursive:
+
+   geopulse.acpf
+   geopulse.acpf.base
+   geopulse.acpf.coupling
+   geopulse.acpf.pandapower_backend
 
 Devices
 -------
