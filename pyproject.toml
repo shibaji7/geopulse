@@ -50,6 +50,7 @@ viz = [
     "cartopy>=0.21",
     "geopandas>=0.13",
     "shapely>=2.0",
+    "schemdraw>=0.19",
 ]
 earth3d = [
     "SimPEG>=0.20",
@@ -68,6 +69,7 @@ dev = [
     "pytest>=7.4",
     "pytest-cov>=4.1",
     "pytest-xdist>=3.3",
+    "schemdraw>=0.19",    # so CI runs the circuit-schematic tests (also in [viz])
     "ruff>=0.4",
     "mypy>=1.5",
     "pre-commit>=3.3",
