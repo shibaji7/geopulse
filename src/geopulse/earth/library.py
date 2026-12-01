@@ -19,6 +19,7 @@ from __future__ import annotations
 import numpy as np
 
 from geopulse.earth.base import ConductivityLayer, EarthModel
+from geopulse.exceptions import UnknownNameError
 
 __all__ = ["BUILT_IN_MODELS", "get_model", "list_models"]
 
@@ -71,11 +72,11 @@ def get_model(name: str) -> EarthModel:
 
     Raises
     ------
-    KeyError
-        If ``name`` is not registered.
+    UnknownNameError
+        If ``name`` is not registered (also a :class:`KeyError`).
     """
     if name not in BUILT_IN_MODELS:
-        raise KeyError(f"No such earth model: {name!r}. Available: {list_models()}")
+        raise UnknownNameError(f"No such earth model: {name!r}. Available: {list_models()}")
     # Import at call-time to avoid a circular import between library ↔ layered_1d.
     from geopulse.earth.layered_1d import Layered1D
 

@@ -24,7 +24,8 @@ References
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
+import logging
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,8 @@ from geopulse.exceptions import DataError
 from geopulse.sources.base import BFieldSource, BFieldTimeSeries
 
 __all__ = ["SuperMAGSource"]
+
+log = logging.getLogger(__name__)
 
 # Column-name aliases we tolerate across SuperMAG export flavours.
 _TIME_KEYS = ("Date_UTC", "date_utc", "DATE_UTC", "Date", "timestamp")
@@ -62,14 +65,14 @@ def _parse_supermag_time(value: str) -> float:
     for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
         try:
             dt = datetime.strptime(value, fmt)
-            return dt.replace(tzinfo=timezone.utc).timestamp()
+            return dt.replace(tzinfo=UTC).timestamp()
         except ValueError:
             continue
     # Fallback: fromisoformat handles fractional seconds.
     try:
         dt = datetime.fromisoformat(value.replace("T", " "))
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         return dt.timestamp()
     except ValueError as exc:
         raise DataError(f"Cannot parse SuperMAG timestamp {value!r}") from exc
@@ -130,6 +133,7 @@ class SuperMAGSource(BFieldSource):
             If the file is missing required columns or contains no rows for
             the selected station in the requested window.
         """
+        log.info("%s.load: window [%s, %s] s, dt=%s s", type(self).__name__, start_s, end_s, dt_s)
         del dt_s
         p = Path(self.file_path)
         if not p.is_file():

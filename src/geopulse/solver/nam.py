@@ -56,18 +56,20 @@ References
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Literal
 
 import numpy as np
-from loguru import logger
 
-from geopulse.exceptions import ConvergenceError, DataError, ShapeMismatchError
+from geopulse.exceptions import DataError, ShapeMismatchError, TopologyError
 from geopulse.solver.base import Solver, SolverResult
 
 if TYPE_CHECKING:  # pragma: no cover
     from geopulse.network.base import ConductorNetwork
 
 __all__ = ["NAMSolver", "solve_nam"]
+
+log = logging.getLogger(__name__)
 
 _VALID_LABELS = ("NAM", "LPm")
 
@@ -110,9 +112,9 @@ def solve_nam(
 
     Raises
     ------
-    ConvergenceError
+    TopologyError
         If the reduced linear system is singular after removing
-        ungrounded nodes.
+        ungrounded nodes (a floating sub-network or missing earth path).
     """
     n_nodes = network_admittance.shape[0]
     n_branches = thevenin_voltages.shape[0]
@@ -159,7 +161,10 @@ def solve_nam(
         try:
             V[active] = np.linalg.solve(Y_sub, J_sub)
         except np.linalg.LinAlgError as exc:
-            raise ConvergenceError(f"NAM linear solve failed: {exc}") from exc
+            raise TopologyError(
+                f"NAM linear system is singular: {exc}",
+                hint="check that every connected sub-network has at least one earthing path",
+            ) from exc
 
     # Recover per-branch currents from the solved voltages.
     branch_currents = np.zeros(n_branches, dtype=np.float64)
@@ -252,13 +257,17 @@ class NAMSolver(Solver):
         )
         conductances = np.array([1.0 / b.resistance_Ohm for b in branches], dtype=np.float64)
 
-        logger.debug(
-            "NAMSolver(method_label={!r}): n_nodes={}, n_branches={}, |V_th|_max={:.3g} V",
+        log.info(
+            "NAMSolver(%s): solving %d nodes, %d branches",
             self.method_label,
             len(nodes),
             len(branches),
-            float(np.max(np.abs(thevenin_voltages))) if len(branches) else 0.0,
         )
+        if log.isEnabledFor(logging.DEBUG):
+            log.debug(
+                "NAMSolver: |V_th|_max = %.3g V",
+                float(np.max(np.abs(thevenin_voltages))) if len(branches) else 0.0,
+            )
 
         V, I_branch = solve_nam(
             network_admittance,

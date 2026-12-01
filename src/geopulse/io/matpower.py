@@ -34,6 +34,7 @@ bus (substation) that DC node belongs to; use it for geographic lookup via
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +42,8 @@ from pathlib import Path
 from geopulse.exceptions import DataError
 
 __all__ = ["MatpowerGMDCase", "read_matpower_gmd"]
+
+log = logging.getLogger(__name__)
 
 # Regex: match `mpc.<name> = { ... };` OR `mpc.<name> = [ ... ];`.
 # The block delimiters differ between MATPOWER text formats; both are
@@ -153,6 +156,7 @@ def read_matpower_gmd(path: str | Path) -> MatpowerGMDCase:
         If the file is missing required blocks (``gmd_bus``, ``gmd_branch``,
         ``bus``, ``bus_gmd``) or has malformed rows.
     """
+    log.info("reading MATPOWER GMD case %s", path)
     p = Path(path)
     if not p.is_file():
         raise DataError(f"MATPOWER-GMD file not found: {p}")

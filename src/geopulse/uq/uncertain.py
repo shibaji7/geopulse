@@ -25,6 +25,8 @@ from typing import Any, Generic, Optional, TypeVar
 
 import numpy as np
 
+from geopulse.exceptions import DataError
+
 __all__ = ["Uncertain", "propagate_uncertainty"]
 
 T = TypeVar("T")
@@ -127,16 +129,16 @@ class Uncertain(Generic[T]):
             low = self.params.get("low")
             high = self.params.get("high")
             if low is None or high is None:
-                raise ValueError("uniform distribution requires 'low' and 'high'")
+                raise DataError("uniform distribution requires 'low' and 'high'")
             shape = np.shape(self.nominal)  # type: ignore[arg-type]  # T is unbounded
             return [rng.uniform(low, high, size=shape) for _ in range(n)]
         if self.distribution == "ensemble":
             if self.samples is None:
-                raise ValueError("ensemble distribution requires pre-populated samples")
+                raise DataError("ensemble distribution requires pre-populated samples")
             # Resample with replacement.
             idx = rng.integers(0, len(self.samples), size=n)
             return [self.samples[i] for i in idx]
-        raise ValueError(f"Unknown distribution: {self.distribution!r}")
+        raise DataError(f"Unknown distribution: {self.distribution!r}")
 
 
 def propagate_uncertainty(

@@ -21,7 +21,6 @@ dependencies:
   # --- pip-only deps ---
   - pip
   - pip:
-    - loguru>=0.7
     - sphinx-autodoc-typehints>=1.24
     - towncrier>=23.6
     - -e ".[dev]"

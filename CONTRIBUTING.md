@@ -196,7 +196,14 @@ Full rules live in Section 20 of `geopulse_handoff.md`. The essentials:
   `Branch`, `SolverResult`, `DeviceResponse`).
 - **NumPy-style docstrings** on every public class and method. Parameters,
   Returns, Raises, Notes (with equation + citation), Examples.
-- **No `print()`.** Use `from loguru import logger`.
+- **No `print()` in library code.** Log through the standard library:
+  `log = logging.getLogger(__name__)`, lazy `%s` arguments (never f-strings),
+  and never configure logging or touch the root logger. See
+  `docs/user/logging.md` and `docs/dev/adr/0003-stdlib-logging.md`.
+- **Raise the right error.** Use the `geopulse.exceptions` classes (they also
+  derive from `ValueError`, `KeyError`, ...), always `raise ... from exc`,
+  and return a flagged result instead when the failure *is* the physics.
+  See `docs/user/errors.md`.
 - **No pandas/xarray in core.** Optional extras only (`[data]`).
 - **`from __future__ import annotations`** at the top of every `.py` file.
 - **`__all__`** list in every module.

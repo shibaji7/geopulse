@@ -26,7 +26,8 @@ Layout (schema v1)::
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import logging
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,8 @@ __all__ = [
     "read_results",
     "write_results",
 ]
+
+log = logging.getLogger(__name__)
 
 CURRENT_SCHEMA_VERSION: int = 1
 """Integer schema version — bump on any breaking change to the layout."""
@@ -120,11 +123,12 @@ def write_results(path: str | Path, description: str = "", **groups: Any) -> Non
     (10,)
     >>> os.unlink(tmp)
     """
+    log.info("writing results to %s (groups: %s)", path, ", ".join(groups))
     path = Path(path)
     with h5py.File(path, "w") as fh:
         fh.attrs["schema_version"] = CURRENT_SCHEMA_VERSION
         fh.attrs["geopulse_version"] = _GEOPULSE_VERSION
-        fh.attrs["created_utc"] = datetime.now(timezone.utc).isoformat()
+        fh.attrs["created_utc"] = datetime.now(UTC).isoformat()
         fh.attrs["description"] = description
         for name, payload in groups.items():
             grp = fh.create_group(name)
@@ -154,6 +158,7 @@ def read_results(path: str | Path) -> dict[str, Any]:
     DataError
         If the file is missing the ``schema_version`` attribute.
     """
+    log.info("reading results from %s", path)
     path = Path(path)
     with h5py.File(path, "r") as fh:
         if "schema_version" not in fh.attrs:

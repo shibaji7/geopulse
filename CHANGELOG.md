@@ -8,6 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`geopulse.future`** — the documented stubs now live in one place,
+  mirroring the package each will move to (`geopulse.future.network.cable`
+  becomes `geopulse.network.cable` when implemented), so the real packages
+  hold only working code. 19 pure stubs moved:
+  `devices.{cp_unit,rectifier}`, `earth.unstructured_3d`,
+  `efield.{coastal,convolution,nonuniform}`, `io.geojson`,
+  `metrics.{exceedance,hotspot}`, `network.{cable,graph,thevenin}`,
+  `solver.{pyspice_bridge,sparse}`, `sources.swmf_mhd`,
+  `uq.{distributions,montecarlo,sensitivity}`, `viz.spectra`. Stubs that
+  open pull requests implement (`viz.timeseries`, `metrics.gic`,
+  `metrics.thd`, `devices.harmonics`, `network.railway`, `solver.mna`) stay
+  in place. The old stub paths never worked, so no aliases are kept; the
+  `geopulse.networks` `cable` entry point now targets
+  `geopulse.future.network.cable`. See ADR 0002.
+- **Error taxonomy** (`geopulse.exceptions`). New `MissingParameterError`,
+  `TopologyError`, `OptionalDependencyError`, `UnknownNameError`,
+  `GeoPulseWarning` and `AssumptionWarning`. Errors take an optional `hint=`,
+  carry an `exit_code`, and all pickle correctly (Monte-Carlo workers).
+  `DataError` is now also a `ValueError`, `NotImplementedYetError` a
+  `NotImplementedError`, so existing handlers keep working. See ADR 0001 and
+  `docs/user/errors.md`.
+- **Logging** (`geopulse.log`): `configure_logging`, `set_log_level`,
+  `resolve_level`, `parse_levels`, with per-package levels, an optional log
+  file, and the precedence flag > `GEOPULSE_LOG_LEVEL` > parameters >
+  `WARNING`. The CLI gains `-v`, `-vv`, `-q`, `--log-level` and `--log-file`
+  on every subcommand, and maps errors to exit codes (documented). New log
+  lines in the NAM solver, the ACPF coupling loop and pandapower backend,
+  the harmonic-table clamp, the HDF5/IAGA/MATPOWER readers and the B-field
+  sources. See ADR 0003 and `docs/user/logging.md`.
+- Docs: `docs/user/logging.md`, `docs/user/errors.md`, `docs/dev/adr/`
+  (ADRs 0001-0004), and the `geopulse.future` and `geopulse.log` entries in
+  the API reference.
+- Tests: 170 new tests for the exceptions, logging, CLI, `future` contract
+  and instrumentation (302 -> 472 passing).
 - `geopulse.acpf.coupling.solve_coupled(...)` — fifth and final
   subsystem of the AC-power-flow coupling programme (spec §6.1),
   closing the loop from GIC → grid impact. Consumes per-transformer
@@ -137,6 +171,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recover before the delay expires, harmonic trips, sustained-voltage
   reconnection, no-auto-reconnect configuration, immediate re-trip
   after reconnect, and every input-validation path.
+
+### Changed (**breaking, pre-1.0**)
+- **Python 3.11 or newer** (3.10 reached end of life in October 2026); CI,
+  ruff and mypy target 3.11. See ADR 0004.
+- A singular NAM system now raises `TopologyError` (it raised
+  `ConvergenceError`: a singular matrix is a degenerate network, not an
+  iteration that failed).
+- A missing `pandapower` now raises `OptionalDependencyError` (an
+  `ImportError` naming the `acpf` extra) instead of `DataError`.
+- `get_model("typo")` raises `UnknownNameError` (still a `KeyError`);
+  invalid layers and distributions raise `DataError` (still a `ValueError`).
+- The default log level is `WARNING` (it was `INFO`).
+
+### Removed
+- **loguru** is no longer a dependency and `geopulse.logger` is gone.
+  `import geopulse` no longer calls `logger.remove()`, which used to delete
+  every loguru handler the host application had registered.
 
 ### Fixed
 - `PowerGridNetwork` now places `dc_sub1` and `dc_sub7` on the map

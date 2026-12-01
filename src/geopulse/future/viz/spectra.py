@@ -13,5 +13,5 @@ def plot_spectrum(*args, **kwargs):
 
 
 def plot_impedance(*args, **kwargs):
-    """Plot |Z(ω)| and phase(Z(ω)) on Bode-style axes (WP1)."""
+    """Plot ``|Z(ω)|`` and ``phase(Z(ω))`` on Bode-style axes (WP1)."""
     raise NotImplementedYetError("plot_impedance", "WP1")

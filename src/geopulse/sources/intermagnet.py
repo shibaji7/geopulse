@@ -27,6 +27,8 @@ returned series; downstream code must filter or interpolate.
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 
 from geopulse.constants import DEG_TO_RAD, NT_TO_T
@@ -35,6 +37,8 @@ from geopulse.io.iaga2002 import read_iaga2002
 from geopulse.sources.base import BFieldSource, BFieldTimeSeries
 
 __all__ = ["INTERMAGNETSource"]
+
+log = logging.getLogger(__name__)
 
 
 class INTERMAGNETSource(BFieldSource):
@@ -99,6 +103,7 @@ class INTERMAGNETSource(BFieldSource):
         DataError
             On unrecognised reporting orientation or empty windowed slice.
         """
+        log.info("%s.load: window [%s, %s] s, dt=%s s", type(self).__name__, start_s, end_s, dt_s)
         del dt_s  # unused — file's native sampling wins
         f = read_iaga2002(self.file_path)
 

@@ -37,6 +37,7 @@ References
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from enum import Enum, auto
 from functools import lru_cache
@@ -49,6 +50,8 @@ import yaml  # type: ignore[import-untyped]
 from geopulse.devices.base import DeviceModel, DeviceResponse
 from geopulse.exceptions import DataError, NotImplementedYetError
 from geopulse.uq.uncertain import Uncertain, propagate_uncertainty
+
+log = logging.getLogger(__name__)
 
 __all__ = [
     "CoreType",
@@ -570,4 +573,13 @@ def saturation_harmonics(
         )
     key = _HARMONIC_TABLE_KEYS[core_type]
     i_val = float(i_gic_eff.nominal if isinstance(i_gic_eff, Uncertain) else i_gic_eff)
+    table_top_A = float(_load_harmonic_injection_table()[key]["breakpoints_A"][-1])
+    if abs(i_val) > table_top_A:
+        log.warning(
+            "saturation_harmonics: |I_eff| = %.3g A is beyond the table range (%.3g A) for %s; "
+            "the result is clamped to the last breakpoint",
+            abs(i_val),
+            table_top_A,
+            core_type.name,
+        )
     return _scalar_saturation_harmonics(i_val, key, max_order)

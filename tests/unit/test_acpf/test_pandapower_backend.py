@@ -10,7 +10,7 @@ import pandapower as pp
 
 from geopulse.acpf.base import ACPFResult
 from geopulse.acpf.pandapower_backend import PandapowerBackend
-from geopulse.exceptions import DataError, NotImplementedYetError
+from geopulse.exceptions import DataError, NotImplementedYetError, OptionalDependencyError
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -69,8 +69,11 @@ class TestConstruction:
             return real_import(name, *args, **kwargs)
 
         monkeypatch.setattr(builtins, "__import__", fake_import)
-        with pytest.raises(DataError, match=r"pip install geopulse\[acpf\]"):
+        with pytest.raises(OptionalDependencyError, match="pandapower") as info:
             PandapowerBackend()
+        assert info.value.extra == "acpf"
+        assert "geopulse[acpf]" in str(info.value)
+        assert isinstance(info.value, ImportError)
 
 
 class TestBuild:

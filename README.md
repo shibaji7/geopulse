@@ -45,8 +45,8 @@ implementation that ships alongside peer-reviewed papers.
 Four supported install paths:
 
 ```bash
-# 1. Core only — minimal, for reproduction (six deps: numpy, scipy,
-#    matplotlib, h5py, pyyaml, loguru)
+# 1. Core only — minimal, for reproduction (five deps: numpy, scipy,
+#    matplotlib, h5py, pyyaml)
 pip install geopulse
 
 # 2. With optional data tools (xarray, netCDF4, pandas)

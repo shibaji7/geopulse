@@ -24,8 +24,9 @@ References
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,8 @@ import numpy as np
 from geopulse.exceptions import DataError
 
 __all__ = ["Iaga2002File", "read_iaga2002"]
+
+log = logging.getLogger(__name__)
 
 # Sentinel values IAGA-2002 uses for missing data.
 _MISSING_SENTINELS = {99999.0, 88888.0}
@@ -88,7 +91,7 @@ def _parse_time(date_str: str, time_str: str) -> float:
     except ValueError as exc:
         raise DataError(f"Cannot parse IAGA timestamp {ts!r}") from exc
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt.timestamp()
 
 
@@ -120,6 +123,7 @@ def read_iaga2002(path: str | Path) -> Iaga2002File:  # noqa: C901 — IAGA-2002
     >>> f.station_code                       # doctest: +SKIP
     'OTT'
     """
+    log.info("reading IAGA-2002 file %s", path)
     p = Path(path)
     if not p.is_file():
         raise DataError(f"IAGA-2002 file not found: {p}")
