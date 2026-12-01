@@ -20,11 +20,11 @@ Earth to the effect of a storm on an AC grid.
 | [02 Earth models and surface impedance](02_earth_models.md) | layered conductivity, the Wait recursion, Z(ω) | 1-D and coast-effect 2-D implemented; finite-difference 2-D and 3-D planned |
 | [03 The geoelectric field](03_efield.md) | the plane-wave relation between B and E | plane wave implemented; coast correction, convolution, non-uniform source planned |
 | [04 Conductor networks](04_networks.md) | grids, pipelines and the Thevenin voltage V_th | grid, pipeline and railway implemented; cable planned |
-| [05 The NAM solver](05_solver.md) | the nodal equation, validated against Horton (2012) | implemented; MNA in review |
+| [05 The NAM solver](05_solver.md) | the nodal equation, validated against Horton (2012) | NAM and MNA (ideal voltage sources) implemented |
 | [06 Devices](06_devices.md) | transformer heating, reactive absorption, harmonics, blockers | partly implemented |
 | [07 AC power-flow coupling](07_acpf.md) | GIC to reactive power to voltage to load trips | implemented |
 | [08 Uncertainty quantification](08_uq.md) | `Uncertain[T]` and Monte-Carlo propagation | core implemented; sampling engine planned |
-| [09 Metrics and risk assessment](09_metrics.md) | summarising results for decisions | planned |
+| [09 Metrics and risk assessment](09_metrics.md) | summarising results for decisions | GIC statistics and THD implemented; return period, hot-spot proxy planned |
 
 ## Three ways to read this
 

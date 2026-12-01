@@ -5,9 +5,8 @@ Auto-generated from NumPy-style docstrings in ``src/geopulse/``. Each
 module below expands to a dedicated page with all public classes,
 functions, and their signatures.
 
-A module that is still a stub (``viz.timeseries``)
-has an open pull request that implements it; everything under
-``geopulse.future`` is planned. Both raise
+Every module listed under a real package is implemented. Planned
+capabilities live under ``geopulse.future`` (last section): they raise
 :class:`~geopulse.exceptions.NotImplementedYetError` when called, naming their
 roadmap work package. See :doc:`dev/adr/0002-stubs-live-in-future`.
 

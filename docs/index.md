@@ -80,7 +80,7 @@ finally voltages and load trips on the AC grid. Each stage is a package, and eac
 | `geopulse.devices` | transformers, harmonics, blockers | [06](theory/06_devices.md) | partly |
 | `geopulse.acpf` | AC power-flow coupling | [07](theory/07_acpf.md) | implemented |
 | `geopulse.uq` | uncertainty | [08](theory/08_uq.md) | core |
-| `geopulse.metrics` | risk metrics | [09](theory/09_metrics.md) | planned |
+| `geopulse.metrics` | risk metrics | [09](theory/09_metrics.md) | GIC statistics, THD |
 | `geopulse.config`, `log`, `exceptions`, `units` | parameters, logging, errors | [user guide](user/parameters.md) | implemented |
 | `geopulse.future` | documented stubs for planned features | [API](api.rst) | planned |
 

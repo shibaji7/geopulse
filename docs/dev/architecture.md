@@ -25,7 +25,7 @@ sources  earth    efield        network                  solver                d
 | `geopulse.metrics` | risk metrics | `summary_stats`, `exceedance_curve`, `compute_thd` | GIC statistics and THD implemented; return period, hot-spot proxy planned |
 | `geopulse.uq` | uncertainty | `Uncertain`, `propagate_uncertainty` | core implemented; Monte-Carlo engine and Sobol planned |
 | `geopulse.io` | files | `read_iaga2002`, `read_matpower_gmd`, `write_results`, `read_results` | implemented; GeoJSON planned |
-| `geopulse.viz` | figures | `plot_network_map`, `apply_style`, `apply_preset`, `save_figure` | implemented |
+| `geopulse.viz` | figures | `plot_network_map`, `plot_timeseries`, `apply_style`, `apply_preset`, `save_figure` | implemented |
 | `geopulse.config` | layered TOML parameters and the pipeline spec | `load_parameters`, `ParameterSet`, `load_config` | implemented |
 | `geopulse.log`, `geopulse.exceptions`, `geopulse.units` | plumbing | `configure_logging`, `GeoPulseError`, `convert` | implemented |
 | `geopulse.future` | documented stubs | see [the API](../api.rst) | planned |
