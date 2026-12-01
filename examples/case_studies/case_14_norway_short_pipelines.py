@@ -29,9 +29,10 @@ import numpy as np
 from geopulse.geo import prime_vertical_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # 1. DSTL parameters representative of a coated Norwegian gas pipeline.
@@ -80,10 +81,24 @@ for L_km in length_km_list:
 asymptote_V = E_Vm / gamma  # ≈ 59 V for 1 V/km east
 print(f"\nasymptote (γL/2 → ∞):  |V|_peak → E/γ = {asymptote_V:.2f} V")
 
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(length_km_list, peak_V_list, "bo-", label="DSTL π-section + LPM")
-ax.axhline(asymptote_V, color="red", ls="--", label=f"asymptote  E/γ = {asymptote_V:.1f} V")
-ax.axvline(one_over_gamma_km, color="grey", ls=":", label=f"1/γ = {one_over_gamma_km:.0f} km")
+ax.plot(
+    length_km_list,
+    peak_V_list,
+    color=PALETTE["deep_blue"],
+    marker="o",
+    label="DSTL π-section + LPM",
+)
+ax.axhline(
+    asymptote_V, color=PALETTE["accent_red"], ls="--", label=f"asymptote  E/γ = {asymptote_V:.1f} V"
+)
+ax.axvline(
+    one_over_gamma_km,
+    color=PALETTE["accent_grey"],
+    ls=":",
+    label=f"1/γ = {one_over_gamma_km:.0f} km",
+)
 ax.set_xlabel("Pipeline length L (km)")
 ax.set_ylabel("Peak |V pipe-to-soil| (V)")
 ax.set_title("Case 14: short-pipeline saturation — Hesjevik & Birketveit 2001")
@@ -91,5 +106,5 @@ ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_14_norway_short_pipelines.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

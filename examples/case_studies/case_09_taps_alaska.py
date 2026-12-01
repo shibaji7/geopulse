@@ -29,9 +29,10 @@ import numpy as np
 from geopulse.geo import meridian_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. TAPS: ~1287 km, runs roughly N-S from Prudhoe Bay (70.3 N) to Valdez.
 lat_start, lat_end = 70.3, 61.0
@@ -67,6 +68,7 @@ print(f"L = {L_m / 1000:.0f} km, E = 2 V/km north  →  peak |V p-to-soil| = {pe
 #       "telluric-nulled" measurement traces.
 
 # 3. Plot.
+apply_style()
 fig, ax = plt.subplots(figsize=(9, 4))
 ax.plot(net.node_positions_m / 1000.0, np.abs(r.node_voltages_V))
 ax.set_xlabel("Along-pipe distance from Prudhoe Bay (km)")
@@ -75,5 +77,5 @@ ax.set_title(f"Case 09: TAPS — L = {L_m / 1000:.0f} km, E = 2 V/km north")
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_09_taps_alaska.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

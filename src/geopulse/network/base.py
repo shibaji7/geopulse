@@ -36,8 +36,11 @@ class Node:
     longitude_deg : float
         Geographic longitude, degrees east.
     earthing_impedance_Ohm : float, optional
-        Impedance to remote earth in Ohms. Default: 0.0 (perfectly grounded).
-        Use ``numpy.inf`` for ungrounded (floating) nodes.
+        Impedance to remote earth in Ohms; give a positive value for a
+        grounded node. Default: 0.0, which the solvers treat as **no
+        connection to earth**: a node whose diagonal entry of ``Z_e`` is not
+        positive adds no earthing conductance (it is not a short to ground).
+        ``numpy.inf`` also gives zero conductance.
     """
 
     node_id: str

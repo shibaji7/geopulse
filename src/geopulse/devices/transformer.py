@@ -386,7 +386,7 @@ def gic_to_reactive(
     Notes
     -----
     * The linear model is standard in the GIC literature but breaks
-      down at very deep saturation (rule of thumb: |I_eff| > ~30–50 A
+      down at very deep saturation (rule of thumb: ``|I_eff|`` > ~30–50 A
       per phase, spec §10 item 4). Document this whenever reporting
       results near or above that regime.
     * The placeholder K-factors (``config/defaults/devices.toml``, also

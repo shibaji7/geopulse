@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Documentation site.** A new landing page, nine theory chapters
+  (`docs/theory/01..09`, every code snippet run), a glossary of terms and
+  symbols linked with the `{term}` role, a reference list, a gallery of
+  example pages generated from the example scripts, and a developer guide
+  (`docs/dev/`: architecture, conventions, testing, tooling, figures). The API
+  reference lists every module, documents each object once where it is
+  defined (re-exports are no longer repeated), and builds with zero Sphinx
+  warnings.
+- **Figure style** (`geopulse.viz.style`): themes `scubas` and `tol`, a named
+  `PALETTE`, `apply_style`, `style_context`, `panel_label`, and `save`, which
+  writes figures without volatile metadata so they are byte-identical on
+  rerun. A `docs` preset, and `viz.theme` / `viz.preset` parameters
+  (`config/defaults/viz.toml`).
+- **Figure pipeline**: `scripts/make_doc_figures.py` regenerates the eleven
+  figures in `docs/figures/` (six concept figures drawn from the library,
+  five from the examples); `scripts/gen_example_docs.py` regenerates
+  `docs/examples/` and has a `--check` mode. A `Makefile` wraps these and the
+  usual checks (`make help`).
+- Tests for the site (`tests/docs/`): relative links resolve, referenced
+  figures exist and stay under 500 KB, every `{term}` has a glossary entry,
+  the example pages are current, and each concept figure renders headless.
 - **Layered TOML parameters with provenance** (`geopulse.config`,
   `geopulse.units`). Every number a calculation uses is a table
   `{value, unit, status, source}` with status `sourced`, `assumed`,
@@ -242,6 +263,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   network maps.
 
 ### Changed
+- All example scripts use `apply_style()` and `save()`, take their colours
+  from `PALETTE`, and write to the git-ignored `outputs/examples/` instead of
+  the tracked `examples/output/`. Five example docstrings now state their
+  question, input and expected result.
+- The pre-push documentation hook builds with `-W`, so a new Sphinx warning
+  fails the push, and clears stale generated API pages first.
 - **Minimum numpy raised from `>=1.24` to `>=2.0`** (`pyproject.toml`,
   `environment.yml`, `environment-minimal.yml`). Fixes issue #21:
   `ResistiveBlocker.inject_gic` calls `numpy.trapezoid`, which was

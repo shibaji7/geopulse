@@ -1,0 +1,4 @@
+# Figure look. Numerical/behavioural choices only (status "setting"); see geopulse.viz.style.
+[viz]
+theme  = { value = "scubas", unit = "", status = "setting", source = "colour theme of geopulse.viz.style.apply_style: scubas (the house look: deep blue and golden yellow on white, light-grey grid) or tol (Paul Tol's colour-blind-safe palette, for papers)" }
+preset = { value = "docs", unit = "", status = "setting", source = "venue preset applied after the theme (size, fonts, dpi, formats): docs, or a journal preset such as jgr_2col, nature_2col, ieee_2col, or none to leave sizes and fonts alone" }

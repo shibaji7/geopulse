@@ -60,10 +60,11 @@ References
 
 from __future__ import annotations
 
+import logging
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import matplotlib as mpl
 
@@ -76,8 +77,11 @@ __all__ = [
     "PRESETS",
     "FigurePreset",
     "apply_preset",
+    "deterministic_metadata",
     "save_figure",
 ]
+
+log = logging.getLogger(__name__)
 
 # The golden ratio, used as the default figure height when the caller
 # does not pass an aspect override. Height = width / GOLDEN_RATIO.
@@ -210,6 +214,17 @@ PRESETS: dict[str, FigurePreset] = {
         base_font_pt=8.0,
         save_formats=("pdf", "png"),
     ),
+    # Documentation, talks and funder material — sans-serif, 8 in wide, 11 pt,
+    # 150 dpi PNG. The default of geopulse.viz.style.apply_style.
+    "docs": FigurePreset(
+        name="docs",
+        width_mm=203.2,
+        aspect_ratio=None,
+        dpi=150,
+        font_family="sans-serif",
+        base_font_pt=11.0,
+        save_formats=("png",),
+    ),
     # Poster (AGU Fall Meeting typical panel) — sans-serif, 254 mm wide
     # (10 in), 4:3 by default, 150 dpi is fine at poster viewing distance.
     "agu_poster": FigurePreset(
@@ -243,6 +258,23 @@ PRESETS: dict[str, FigurePreset] = {
         save_formats=("pdf",),
     ),
 }
+
+
+def deterministic_metadata(fmt: str) -> dict[str, Any]:
+    """Return ``savefig`` metadata that drops the volatile fields of one file format.
+
+    PNG carries the matplotlib version, PDF a creation date and producer, SVG a
+    date; removing them makes regenerating a figure byte-identical, so git
+    sees no diff.
+    """
+    fmt = fmt.lower().lstrip(".")
+    if fmt == "png":
+        return {"Software": None}
+    if fmt == "pdf":
+        return {"Creator": None, "Producer": None, "CreationDate": None}
+    if fmt == "svg":
+        return {"Date": None}
+    return {}
 
 
 def apply_preset(preset: str | FigurePreset) -> None:
@@ -436,7 +468,8 @@ def save_figure(
     written: list[Path] = []
     for ext in p.save_formats:
         out_path = out_dir / f"{stem}.{ext}"
-        fig.savefig(out_path, dpi=p.dpi, bbox_inches="tight")
+        fig.savefig(out_path, dpi=p.dpi, bbox_inches="tight", metadata=deterministic_metadata(ext))
+        log.info("wrote figure %s", out_path)
         written.append(out_path)
     return written
 

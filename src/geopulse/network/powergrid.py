@@ -7,9 +7,9 @@ LPM solver can treat it identically to a cable or a pipeline.
 Geographic convention
 ---------------------
 Node coordinates are stored in **degrees**. Line integrals of the geoelectric
-field use a local equirectangular projection about the network's mean
-lat/lon; adequate for a few hundred kilometres of extent (the Horton EPRI21
-network spans ~500 km across TN/GA/AL).
+field use the WGS84 radii of curvature at each branch's midpoint latitude
+(:mod:`geopulse.geo`); adequate for a few hundred kilometres of extent (the
+Horton EPRI21 network spans ~500 km across TN/GA/AL).
 
 References
 ----------

@@ -33,9 +33,10 @@ from geopulse.efield.planewave import compute_efield_planewave
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Japan sits on a moderately conductive volcanic-arc crust (~0.005 S/m).
@@ -69,6 +70,7 @@ print("(Watari 2015 reported ~30 A at Shin-Fukushima)")
 # TODO: replace with a Tokyo Electric grid file.
 
 # 5. Plot.
+apply_style()
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 axes[0].plot(b.time_s / 3600.0, Ey_t * 1e3)
 axes[0].set_ylabel("Ey (mV/m)")
@@ -81,5 +83,5 @@ axes[1].tick_params(axis="x", rotation=45)
 axes[1].set_title("Proxy-grid LPM at peak E")
 fig.tight_layout()
 out = _OUT / "case_06_japan_low_latitude.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

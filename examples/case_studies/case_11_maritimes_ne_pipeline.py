@@ -28,9 +28,10 @@ import numpy as np
 from geopulse.geo import prime_vertical_radius_m
 from geopulse.network.pipeline import PipelineNetwork, PipelineParameters
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. 400 km pipeline at 45 N (Maritimes Canada).
 L_m = 400_000.0
@@ -68,6 +69,7 @@ for theta in angles_deg:
 #       size rectifier stations for the resulting PSP swings.
 
 # 3. Plot.
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.plot(angles_deg, peaks, "o-")
 ax.set_xlabel("E-field direction (° from north)")
@@ -76,5 +78,5 @@ ax.set_title("Case 11: Maritimes NE pipe — PSP vs incidence angle at |E|=1 V/k
 ax.grid(alpha=0.3)
 fig.tight_layout()
 out = _OUT / "case_11_maritimes_ne_pipeline.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

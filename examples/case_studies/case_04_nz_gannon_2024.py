@@ -37,9 +37,10 @@ from geopulse.efield.planewave import compute_efield_planewave
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
 from geopulse.sources.synthetic import SyntheticSource
+from geopulse.viz.style import apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Otago-region earth (mid-latitude, moderately conductive):
@@ -91,6 +92,7 @@ print(f"peak hot-spot = {resp.metadata['peak_hotspot_C']:.1f} °C")
 #       toggling branch statuses via a case-configuration helper (WP2).
 
 # 7. Plot.
+apply_style()
 fig, axes = plt.subplots(2, 2, figsize=(11, 7))
 axes[0, 0].plot(b.time_s / 3600.0, Ey_t * 1e3)
 axes[0, 0].set_ylabel("Ey (mV/m)")
@@ -110,5 +112,5 @@ axes[1, 1].tick_params(axis="x", rotation=45)
 axes[1, 1].set_title("Peak per-substation GIC")
 fig.tight_layout()
 out = _OUT / "case_04_nz_gannon_2024.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")

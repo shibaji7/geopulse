@@ -1,11 +1,12 @@
-"""Pipeline DSTL — pipe-to-soil voltage profile.
+"""Pipeline DSTL: pipe-to-soil voltage along a buried pipeline.
 
-Discretises a 100 km buried steel pipeline into 40 equivalent-π segments,
-solves the LP GIC network under a uniform 1 V/km eastward geoelectric
-field, and overlays the closed-form DSTL solution.
+Question: how large is the pipe-to-soil voltage along a 100 km buried steel pipeline in a uniform 1 V/km eastward electric field, and does the network solver agree with the closed-form distributed-source transmission-line (DSTL) solution?
 
-Reference: Boteler (1997) Fig 3 shape — antisymmetric about the midpoint,
-peak |V| at the ends equal to (E/γ)·tanh(γL/2).
+Input: a pipeline of 40 equivalent-pi segments, solved with the NAM solver, and the analytic DSTL solution of Boteler (1997) overlaid on the same axes.
+
+Expect: a profile that is antisymmetric about the midpoint, with its largest magnitude at the two ends, equal to (E/gamma) tanh(gamma L / 2). The script prints about 40.38 V analytic and 40.55 V from the network, a difference of 0.42 %. The script converts degrees to metres with a rounded 111 km per degree, which makes the pipe 100.46 km long; that accounts for almost all of the difference.
+
+Output: ``outputs/examples/pipeline_dstl.png``.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from geopulse.network.pipeline import (
     pipe_to_soil_voltage_analytic,
 )
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
 # 100 km pipeline, typical steel + degraded coating.
 L_m = 100_000.0
@@ -45,9 +47,18 @@ result = NAMSolver().solve(net, Y, Z, V_th)
 x_km = net.node_positions_m / 1000.0
 V_analytic = pipe_to_soil_voltage_analytic(1e-3, L_m, z, y, net.node_positions_m)
 
+apply_style()
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.plot(x_km, np.abs(V_analytic), "k-", lw=2, label="Closed-form DSTL")
-ax.plot(x_km, np.abs(result.node_voltages_V), "ro", ms=4, label="Equivalent-π + LPM (40 seg)")
+ax.plot(x_km, np.abs(V_analytic), color=PALETTE["deep_blue"], lw=2, label="Closed-form DSTL")
+ax.plot(
+    x_km,
+    np.abs(result.node_voltages_V),
+    color=PALETTE["accent_red"],
+    marker="o",
+    ls="none",
+    ms=4,
+    label="Equivalent-π + LPM (40 seg)",
+)
 ax.set_xlabel("Along-pipe distance (km)")
 ax.set_ylabel("|V_pipe-to-soil| (V)")
 ax.set_title(f"DSTL pipeline: L = {L_m / 1000:.0f} km, E = 1 V/km east")
@@ -55,9 +66,9 @@ ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()
 
-out = Path(__file__).parent / "output" / "pipeline_dstl.png"
-out.parent.mkdir(exist_ok=True)
-fig.savefig(out, dpi=120)
+out = Path(__file__).resolve().parents[1] / "outputs" / "examples" / "pipeline_dstl.png"
+out.parent.mkdir(parents=True, exist_ok=True)
+save(fig, out)
 print(f"wrote {out}")
 print(
     f"peak |V|:  analytic {np.max(np.abs(V_analytic)):.2f} V, "

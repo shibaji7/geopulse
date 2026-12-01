@@ -49,7 +49,13 @@ class TestShippedDefaults:
                     assert str(raw["source"]).strip(), where
 
     def test_sections(self):
-        assert set(default_parameters().sections()) == {"acpf", "devices", "logging", "policy"}
+        assert set(default_parameters().sections()) == {
+            "acpf",
+            "devices",
+            "logging",
+            "policy",
+            "viz",
+        }
 
     def test_default_values_match_the_old_hard_coded_ones(self):
         """Moving numbers into TOML must not change the physics."""
@@ -69,7 +75,7 @@ class TestShippedDefaults:
             "assumed": 5,
             "unknown": 0,
             "override": 0,
-            "setting": 8,
+            "setting": 10,
         }
 
     def test_default_parameters_is_cached(self):
@@ -287,12 +293,12 @@ class TestReporting:
 
     def test_counts_follow_overrides(self):
         counts = load_parameters(overrides={"acpf.v_tol": 1e-2}).counts()
-        assert counts["override"] == 1 and counts["setting"] == 7
+        assert counts["override"] == 1 and counts["setting"] == 9
 
     def test_table_md_lists_every_parameter(self):
         md = default_parameters().table_md()
         assert md.splitlines()[0] == "| key | value | unit | status | source |"
-        assert len(md.splitlines()) == 2 + 13
+        assert len(md.splitlines()) == 2 + 15
         assert "| `acpf.v_tol` | 0.001 | pu | setting |" in md
 
     def test_table_md_subset(self):
@@ -302,7 +308,7 @@ class TestReporting:
 
     def test_to_records(self):
         rec = default_parameters().to_records()
-        assert len(rec) == 13
+        assert len(rec) == 15
         assert {"key", "value", "unit", "status", "source"} == set(rec[0])
 
 

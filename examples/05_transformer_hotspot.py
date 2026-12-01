@@ -1,16 +1,12 @@
 """Transformer hot-spot temperature under a triangular geomagnetic event.
 
-Reproduces the shape of Fig 5 in Mate et al. 2021 (arXiv:2101.05042):
+Question: how hot does a transformer winding get when a slowly varying geoelectric field drives GIC through it for several hours?
 
-    1. Load the Horton EPRI21 grid.
-    2. Drive it with a triangular E-field ramp (0 → 3.2 V/km → 0 V/km east
-       over 7 hours; the paper's Fig 4).
-    3. At each time step, solve the LP GIC problem, extract |I| through a
-       chosen transformer branch.
-    4. Feed |I|(t) into TransformerModel to get top-oil + hot-spot curves.
-    5. Save a 3-panel figure: E(t), |I|(t), and top-oil / hot-spot / limit.
+Input: the Horton EPRI21 grid driven by a triangular eastward field (0 to 3.2 V/km and back to 0 over 7 hours, the field of Fig 4 of Mate et al. 2021, arXiv:2101.05042). At each time step the NAM problem is solved and the current through one transformer branch is fed to ``TransformerModel``, which returns top-oil and hot-spot temperature.
 
-Writes ``examples/output/transformer_hotspot.png``.
+Expect: the shape of Fig 5 of Mate et al. (2021): the hot spot rises and falls with the current, and the top oil lags it. The script prints a peak current of about 214 A, a peak top-oil temperature of 54.7 C and a peak hot-spot temperature of 188.9 C. It makes no claim to match the absolute temperatures of the paper.
+
+Output: three panels (field, current, temperatures), ``outputs/examples/transformer_hotspot.png``.
 """
 
 from __future__ import annotations
@@ -23,6 +19,7 @@ import numpy as np
 from geopulse.devices.transformer import ThermalParams, TransformerModel
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
 BENCH = Path(__file__).parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
@@ -60,19 +57,20 @@ transformer = TransformerModel(params=ThermalParams(), k_load=0.63)
 resp = transformer.inject_gic(t_s, gic_A)
 
 # 5. Plot.
+apply_style()
 fig, axes = plt.subplots(3, 1, sharex=True, figsize=(9, 7))
-axes[0].plot(t_hours, E_Vkm, color="tab:blue")
+axes[0].plot(t_hours, E_Vkm, color=PALETTE["deep_blue"])
 axes[0].set_ylabel("E east (V/km)")
 axes[0].set_title(f"Horton EPRI21 · {TARGET_BRANCH_ID} · triangular ramp")
 
-axes[1].plot(t_hours, np.abs(gic_A), color="tab:orange")
+axes[1].plot(t_hours, np.abs(gic_A), color=PALETTE["deep_blue"])
 axes[1].set_ylabel("|I| through winding (A)")
 
-axes[2].plot(t_hours, resp.top_oil_C, label="Top-oil", color="tab:green")
-axes[2].plot(t_hours, resp.hotspot_C, label="Hot-spot", color="tab:red")
+axes[2].plot(t_hours, resp.top_oil_C, label="Top-oil", color=PALETTE["deep_blue"])
+axes[2].plot(t_hours, resp.hotspot_C, label="Hot-spot", color=PALETTE["accent_red"])
 axes[2].axhline(
     transformer.params.hs_inst_limit_C,
-    color="k",
+    color=PALETTE["accent_grey"],
     ls="--",
     alpha=0.5,
     label="1-h inst limit (280 °C)",
@@ -85,9 +83,9 @@ for ax in axes:
     ax.grid(alpha=0.3)
 fig.tight_layout()
 
-out = Path(__file__).parent / "output" / "transformer_hotspot.png"
-out.parent.mkdir(exist_ok=True)
-fig.savefig(out, dpi=120)
+out = Path(__file__).resolve().parents[1] / "outputs" / "examples" / "transformer_hotspot.png"
+out.parent.mkdir(parents=True, exist_ok=True)
+save(fig, out)
 print(f"wrote {out}")
 print(
     f"peak |I| = {np.max(np.abs(gic_A)):.2f} A, "

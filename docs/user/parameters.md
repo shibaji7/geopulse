@@ -201,4 +201,6 @@ Generated from `geopulse/config/defaults/*.toml` by `scripts/gen_param_table.py`
 | `logging.levels` |  |  | setting | per-package levels, comma separated, for example acpf=DEBUG,solver=INFO (a package under geopulse, or its full name geopulse.acpf); empty means every package uses the level above |
 | `logging.format` | %(asctime)s %(levelname)-7s %(name)s: %(message)s |  | setting | the Python logging format string of the console and file lines |
 | `policy.assumed` | warn |  | setting | warn (default): reading an assumed parameter emits an AssumptionWarning; error: it raises ConfigurationError, for runs that feed a publication; ignore: silent. A value you supply yourself has status override and is never flagged |
+| `viz.theme` | scubas |  | setting | colour theme of geopulse.viz.style.apply_style: scubas (the house look: deep blue and golden yellow on white, light-grey grid) or tol (Paul Tol's colour-blind-safe palette, for papers) |
+| `viz.preset` | docs |  | setting | venue preset applied after the theme (size, fonts, dpi, formats): docs, or a journal preset such as jgr_2col, nature_2col, ieee_2col, or none to leave sizes and fonts alone |
 <!-- PARAMS:END -->

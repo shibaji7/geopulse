@@ -30,9 +30,10 @@ from geopulse.earth.layered_1d import Layered1D
 from geopulse.earth.structured_2d import CoastalCorrection2D
 from geopulse.network.powergrid import PowerGridNetwork
 from geopulse.solver.nam import NAMSolver
+from geopulse.viz.style import PALETTE, apply_style, save
 
-_OUT = Path(__file__).parent.parent / "output"
-_OUT.mkdir(exist_ok=True)
+_OUT = Path(__file__).resolve().parents[2] / "outputs" / "examples"
+_OUT.mkdir(parents=True, exist_ok=True)
 _BENCH = Path(__file__).parent.parent.parent / "benchmarks" / "horton2012" / "epri21.m"
 
 # 1. Two earth models: homogeneous 1-D vs coastal 2-D (Ireland is an island).
@@ -67,9 +68,10 @@ print(f"|Z_TE(1e-2 Hz)|  2-D = {Z2_TE[np.argmin(abs(freqs - 1e-2))]:.3e} Ω")
 # TODO: replace `_BENCH` with an Irish 400/220/110 kV network file.
 
 # 3. Plot.
+apply_style()
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-axes[0].loglog(freqs, Z1, "b-", label="1-D land")
-axes[0].loglog(freqs, Z2_TE, "r-", label="2-D coastal TE (20 km inland)")
+axes[0].loglog(freqs, Z1, color=PALETTE["deep_blue"], label="1-D land")
+axes[0].loglog(freqs, Z2_TE, color=PALETTE["accent_red"], label="2-D coastal TE (20 km inland)")
 axes[0].set_xlabel("Frequency (Hz)")
 axes[0].set_ylabel("|Z| (Ω)")
 axes[0].set_title("Case 05: Ireland — 1-D vs 2-D impedance")
@@ -82,5 +84,5 @@ axes[1].tick_params(axis="x", rotation=45)
 axes[1].set_title("Proxy-grid LPM at E = 3 V/km east")
 fig.tight_layout()
 out = _OUT / "case_05_ireland_1d_vs_2d.png"
-fig.savefig(out, dpi=120)
+save(fig, out)
 print(f"wrote {out}")
