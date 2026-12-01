@@ -139,6 +139,7 @@ For an `Uncertain` current or `k_override`, `gic_to_reactive` takes the determin
 | K-factor and table parameters | `geopulse/config/defaults/devices.toml` | `tests/unit/test_config/test_parameters.py` |
 | `DeviceModel`, `DeviceResponse` | `geopulse.devices.base` | `tests/unit/test_devices/` |
 | `CathodicProtectionModel`, `RectifierModel` | `geopulse.future.devices` (planned, WP3) | `tests/unit/test_future.py` |
+| `half_cycle_harmonics` (spectrum from a DC bias, Walling & Khan 1991 curves) | `geopulse.future.devices.half_cycle_harmonics` (planned, WP3.b) | `tests/unit/test_devices/test_half_cycle_harmonics.py` |
 | `HarmonicSpectrum`, `extract_harmonics` (FFT of a waveform; THD in `geopulse.metrics.thd`) | `geopulse.devices.harmonics` | `tests/unit/test_devices/test_harmonics.py` |
 
 ## Assumptions and limits
@@ -149,7 +150,7 @@ For an `Uncertain` current or `k_override`, `gic_to_reactive` takes the determin
 - **Autotransformers** have no placeholder K and no table entry: the weighting between series and common windings is subtle and left to you (`k_override`).
 - **The harmonic model is empirical.** The analytical B-H integration (`model="analytical"`) raises `NotImplementedYetError`.
 - **Thermal model.** It is a lumped top-oil and hot-spot model with fixed loading; it requires uniformly sampled time; its parameters are Mate's single-phase GSU row, not your transformer's.
-- **`geopulse.future.devices`** (cathodic-protection unit, rectifier) are planned stubs that raise `NotImplementedYetError`. FFT harmonic extraction from a waveform is implemented ({py:func}`~geopulse.devices.harmonics.extract_harmonics`) and works on a measured or simulated current waveform.
+- **`geopulse.future.devices`** (cathodic-protection unit, rectifier, `half_cycle_harmonics`) are planned stubs that raise `NotImplementedYetError`. FFT harmonic extraction from a waveform is implemented ({py:func}`~geopulse.devices.harmonics.extract_harmonics`) and works on a measured or simulated current waveform.
 - **The blocker** is linear and DC-only. It has no over-voltage bypass and does not check the rating of the device.
 
 Next: [07 AC power-flow coupling](07_acpf.md).

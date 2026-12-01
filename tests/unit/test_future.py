@@ -60,8 +60,10 @@ def _raises_not_implemented(fn: ast.FunctionDef) -> bool:
     return False
 
 
-def test_there_are_19_stub_modules():
-    assert len(MODULES) == len(MOVED) == 19
+def test_there_are_20_stub_modules():
+    # The 19 moved from the real packages, plus devices.half_cycle_harmonics, which was born here.
+    assert len(MOVED) == 19
+    assert len(MODULES) == 20
 
 
 @pytest.mark.parametrize("name", MODULES)
