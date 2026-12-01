@@ -57,8 +57,8 @@ Highlights
 
 * **100 passing tests**, reproduces Horton (2012) Table VII and
   Boteler (1997) DSTL to sub-1 % relative error.
-* Six-dependency core (``numpy``, ``scipy``, ``matplotlib``, ``h5py``,
-  ``pyyaml``, ``loguru``). Everything else is behind optional extras.
+* Five-dependency core (``numpy``, ``scipy``, ``matplotlib``, ``h5py``,
+  ``pyyaml``). Everything else is behind optional extras.
 * Modular ABC design (:mod:`~geopulse.sources`,
   :mod:`~geopulse.earth`, :mod:`~geopulse.network`,
   :mod:`~geopulse.solver`, :mod:`~geopulse.devices`) so third-party
@@ -73,6 +73,13 @@ Highlights
    getting_started
 
 .. toctree::
+   :maxdepth: 1
+   :caption: User guide
+
+   user/logging
+   user/errors
+
+.. toctree::
    :maxdepth: 2
    :caption: Reference
 
@@ -83,6 +90,7 @@ Highlights
    :caption: Project
 
    contributing
+   dev/adr/index
    changelog
 
 Citation

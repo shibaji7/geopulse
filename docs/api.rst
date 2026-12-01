@@ -17,6 +17,7 @@ Top-level package
    geopulse.types
    geopulse.geo
    geopulse.config
+   geopulse.log
    geopulse.cli
 
 B-field sources
@@ -137,3 +138,37 @@ Visualisation
    geopulse.viz
    geopulse.viz.network_map
    geopulse.viz.presets
+
+Planned capabilities (``geopulse.future``)
+------------------------------------------
+
+Documented stubs that raise
+:class:`~geopulse.exceptions.NotImplementedYetError` and name their
+roadmap work package. Each moves into its real package when implemented
+(``geopulse.future.network.cable`` becomes ``geopulse.network.cable``).
+See :doc:`dev/adr/0002-stubs-live-in-future`.
+
+.. autosummary::
+   :toctree: api/_autosummary
+   :recursive:
+
+   geopulse.future
+   geopulse.future.devices.cp_unit
+   geopulse.future.devices.rectifier
+   geopulse.future.earth.unstructured_3d
+   geopulse.future.efield.coastal
+   geopulse.future.efield.convolution
+   geopulse.future.efield.nonuniform
+   geopulse.future.io.geojson
+   geopulse.future.metrics.exceedance
+   geopulse.future.metrics.hotspot
+   geopulse.future.network.cable
+   geopulse.future.network.graph
+   geopulse.future.network.thevenin
+   geopulse.future.solver.pyspice_bridge
+   geopulse.future.solver.sparse
+   geopulse.future.sources.swmf_mhd
+   geopulse.future.uq.distributions
+   geopulse.future.uq.montecarlo
+   geopulse.future.uq.sensitivity
+   geopulse.future.viz.spectra
