@@ -11,5 +11,12 @@ from __future__ import annotations
 
 from geopulse.devices.base import DeviceModel, DeviceResponse
 from geopulse.devices.blocker import ResistiveBlocker
+from geopulse.devices.harmonics import HarmonicSpectrum, extract_harmonics
 
-__all__ = ["DeviceModel", "DeviceResponse", "ResistiveBlocker"]
+__all__ = [
+    "DeviceModel",
+    "DeviceResponse",
+    "HarmonicSpectrum",
+    "ResistiveBlocker",
+    "extract_harmonics",
+]

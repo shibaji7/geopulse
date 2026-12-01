@@ -20,9 +20,9 @@ sources  earth    efield        network                  solver                d
 | `geopulse.efield` | geoelectric field | `compute_efield_planewave` | plane wave implemented; coastal, convolution, non-uniform planned |
 | `geopulse.network` | grounded-conductor graphs | `ConductorNetwork`, `Node`, `Branch`, `PowerGridNetwork`, `PipelineNetwork`, `TripCapableLoad`, helpers | grid and pipeline implemented; cable, graph, Thevenin planned; railway in review |
 | `geopulse.solver` | circuit solution | `Solver`, `NAMSolver`, `solve_nam` | NAM and MNA (DC, ideal voltage sources) implemented; SPICE bridge and sparse planned |
-| `geopulse.devices` | what GIC does to equipment | `TransformerModel`, `CoreType`, `gic_to_reactive`, `saturation_harmonics`, `ResistiveBlocker` | transformer and blocker implemented; harmonics in review; cathodic protection, rectifier planned |
+| `geopulse.devices` | what GIC does to equipment | `TransformerModel`, `CoreType`, `gic_to_reactive`, `saturation_harmonics`, `ResistiveBlocker` | transformer, blocker and FFT harmonics implemented; cathodic protection, rectifier planned |
 | `geopulse.acpf` | AC power-flow coupling | `ACPFBackend`, `PandapowerBackend`, `solve_coupled`, `CoupledResult` | implemented (extra `[acpf]`) |
-| `geopulse.metrics` | risk metrics | none yet | in review or planned |
+| `geopulse.metrics` | risk metrics | `summary_stats`, `exceedance_curve`, `compute_thd` | GIC statistics and THD implemented; return period, hot-spot proxy planned |
 | `geopulse.uq` | uncertainty | `Uncertain`, `propagate_uncertainty` | core implemented; Monte-Carlo engine and Sobol planned |
 | `geopulse.io` | files | `read_iaga2002`, `read_matpower_gmd`, `write_results`, `read_results` | implemented; GeoJSON planned |
 | `geopulse.viz` | figures | `plot_network_map`, `apply_style`, `apply_preset`, `save_figure` | implemented |
