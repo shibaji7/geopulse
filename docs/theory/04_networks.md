@@ -4,7 +4,7 @@
 **Alpha release: check before you use it.** GeoPulse is {term}`alpha software <alpha release>`: the equations, parameter values and results in these pages are not independently verified, some parameters are placeholders, and the models and API **will change in future versions**.
 :::
 
-> **Status:** partly implemented (power grid, pipeline, helpers); in review (railway, shibaji7/geopulse#12); planned (cable, graph utilities, standalone Thevenin) · **Code:** `geopulse.network`, `geopulse.geo`, `geopulse.io.matpower` · **Next stage:** [05 The NAM solver](05_solver.md)
+> **Status:** partly implemented (power grid, pipeline, railway, helpers); planned (cable, graph utilities, standalone Thevenin) · **Code:** `geopulse.network`, `geopulse.geo`, `geopulse.io.matpower` · **Next stage:** [05 The NAM solver](05_solver.md)
 
 ## The question
 
@@ -87,6 +87,10 @@ Blocking one substation does not remove current; it moves it. A blocker at Sub 6
 **How an opened line is treated.** `open_line` edits only $Y_n$; the solver reads that matrix as the record of which lines are in service ({py:func}`~geopulse.solver.nam.in_service_conductances`). A line whose conductance is fully removed injects no source and carries no current; when one of several parallel lines between the same two nodes is opened, the conductance left is shared among them in proportion; conductance added by `add_tie` carries no source. Before this was fixed, an opened line still injected its source: in a 3-segment pipeline test it left 142 A in the opened segment and node voltages of up to 226 V instead of at most 6.6 V. Matrices you have not edited give the same results as before, to the bit.
 :::
 
+### Railway track circuits
+
+{py:class}`~geopulse.network.railway.RailwayNetwork` uses the same equivalent-pi discretisation for a section of two-rail signalling track, treated as one conductor: $z$ is the rails' series impedance and $y$ the leakage to the ballast. The difference from a pipeline is the grounding: any number of bonds to earth (relay stations, traction substations) can sit along the track at `ground_positions_m`, each adding `ground_resistance_Ohm` in parallel with the shunt at the nearest node. The node voltages are rail-to-earth potentials; whether a signalling relay misoperates is left to the caller (Boteler 2021; Patterson et al. 2023). A track is built from {py:class}`~geopulse.network.railway.RailwayParameters` or read from a TOML file with `RailwayNetwork.from_file`.
+
 ## Parameters
 
 Networks take their data from constructor arguments and files; there are no layered TOML parameters here (see [Parameters](../user/parameters.md)).
@@ -162,7 +166,7 @@ Bad inputs raise {py:class}`~geopulse.exceptions.DataError` (non-positive pipeli
 | projections and WGS84 radii | `geopulse.geo` | `tests/test_geo.py` |
 | blockers, ties, open lines, field sampling | `geopulse.network.helpers` | `tests/unit/test_network/test_helpers.py` |
 | trip-capable loads (chapter 07) | `geopulse.network.loads` | `tests/unit/test_network/test_loads.py` |
-| railway network | `geopulse.network.railway` (stub; in review, shibaji7/geopulse#12) | none yet |
+| railway track circuit (DSTL) | `geopulse.network.railway` | `tests/unit/test_network/test_railway.py` |
 | cable network, graph utilities, standalone Thevenin | `geopulse.future.network.{cable,graph,thevenin}` (stubs, WP2) | none yet |
 
 ## Assumptions and limits
@@ -173,7 +177,7 @@ Bad inputs raise {py:class}`~geopulse.exceptions.DataError` (non-positive pipeli
 - **The pipeline discretisation needs care.** Keep $\gamma\,\Delta\ell$ well below one; about 30 segments for a 100 km pipe gives sub-percent agreement with the closed form once the geometry is consistent.
 - **The MATPOWER reader is narrow.** It understands the GMD sections of files like `epri21.m`; other MATPOWER files are out of scope.
 - **Two substations are placed from a paper, not a file.** The Horton Table I coordinates for Sub 1 and Switching Station 7 are a hard-coded fallback, used for maps only.
-- **Three network types are not available.** Submarine cable, graph utilities and a standalone Thevenin function are stubs ({py:class}`~geopulse.exceptions.NotImplementedYetError`, WP2). The railway model is written and under review in shibaji7/geopulse#12 but is still a stub on this branch.
+- **Three network types are not available.** Submarine cable, graph utilities and a standalone Thevenin function are stubs ({py:class}`~geopulse.exceptions.NotImplementedYetError`, WP2). The railway model treats the two rails as one conductor and leaves out AC traction feeders, rectifier return currents and relay saturation; it reports the rail-to-earth potential and leaves the relay decision to the caller.
 - **A documentation inconsistency.** The `powergrid` module docstring says line integrals use a local projection about the network mean; the code actually uses per-branch midpoint radii of curvature, as described above.
 
 Next: [05 The NAM solver](05_solver.md).

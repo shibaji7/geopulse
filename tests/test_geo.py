@@ -59,3 +59,34 @@ def test_curvature_radii_bracket_mean_radius():
     N = prime_vertical_radius_m(45.0)
     assert 6_300_000 < M < 6_400_000
     assert 6_300_000 < N < 6_400_000
+
+
+class TestSegmentOffsets:
+    """``segment_offsets_m``: per-segment east/north lengths on the WGS84 ellipsoid."""
+
+    def test_due_east_on_the_equator(self):
+        import numpy as np
+
+        from geopulse.geo import prime_vertical_radius_m, segment_offsets_m
+
+        east, north = segment_offsets_m(np.array([0.0, 0.0]), np.array([0.0, 1.0]))
+        np.testing.assert_allclose(east, [prime_vertical_radius_m(0.0) * np.pi / 180.0])
+        np.testing.assert_allclose(north, [0.0], atol=1e-9)
+
+    def test_due_north_uses_the_meridian_radius_at_the_midpoint(self):
+        import numpy as np
+
+        from geopulse.geo import meridian_radius_m, segment_offsets_m
+
+        east, north = segment_offsets_m(np.array([40.0, 41.0]), np.array([10.0, 10.0]))
+        np.testing.assert_allclose(north, [meridian_radius_m(40.5) * np.pi / 180.0])
+        np.testing.assert_allclose(east, [0.0], atol=1e-9)
+
+    def test_one_value_per_segment_and_sign_follows_direction(self):
+        import numpy as np
+
+        from geopulse.geo import segment_offsets_m
+
+        east, north = segment_offsets_m(np.array([10.0, 10.0, 9.0]), np.array([20.0, 21.0, 21.0]))
+        assert east.shape == north.shape == (2,)
+        assert east[0] > 0 > north[1]

@@ -38,7 +38,7 @@ Every work cited in the documentation, with where it is used. Citations are copi
 - Pulkkinen, A., Pirjola, R., & Viljanen, A. (2001). Determination of ground conductivity and system parameters for optimal modeling of geomagnetically induced current flow in technological systems. *Earth, Planets and Space*, 53(8), 803-813.
   Used in: [04](theory/04_networks.md). Pipeline and system parameter determination (`geopulse.network.pipeline`).
 
-## Railway networks (in review, shibaji7/geopulse#12)
+## Railway networks
 
 DOIs below were supplied by D. Boteler and verified; see [04](theory/04_networks.md).
 
@@ -50,7 +50,7 @@ DOIs below were supplied by D. Boteler and verified; see [04](theory/04_networks
 - Alm, E. (1956 / trans. 2020). Measures against geomagnetic disturbances in the entire DC track circuit for automatic signalling systems. *Infrastructure Resilience Risk Reporter*, 1(10), 10-27.
 - Lejdström, B., & Svensson, S. (1956 / trans. 2020). Calculation of geomagnetic interference voltages in track circuits. *Infrastructure Resilience Risk Reporter*, 1(10), 28-51.
 
-  Used in: [04](theory/04_networks.md), the planned `RailwayNetwork` model and the railway case studies (`examples/case_studies/README.md`).
+  Used in: [04](theory/04_networks.md), the `RailwayNetwork` model and the railway case studies (`examples/case_studies/README.md`).
 
 ## Devices
 

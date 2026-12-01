@@ -57,6 +57,7 @@ __all__ = [
     "latlon_to_local_xy_wgs84_m",
     "meridian_radius_m",
     "prime_vertical_radius_m",
+    "segment_offsets_m",
 ]
 
 
@@ -78,6 +79,40 @@ def prime_vertical_radius_m(lat_deg: float) -> float:
     """
     sin_phi = np.sin(lat_deg * DEG_TO_RAD)
     return float(WGS84_A_M / np.sqrt(1.0 - WGS84_E2 * sin_phi * sin_phi))
+
+
+def segment_offsets_m(lat_deg: np.ndarray, lon_deg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    r"""Eastward and northward length of every segment of a polyline, in metres.
+
+    Each segment between consecutive points uses the WGS84 radii of
+    curvature at its own midpoint latitude, ``Δnorth = M(φ_mid) Δφ`` and
+    ``Δeast = N(φ_mid) cos φ_mid Δλ``. The Thévenin voltage of a segment in a
+    geoelectric field ``(E_x, E_y)`` is then ``E_x Δeast + E_y Δnorth``.
+
+    Parameters
+    ----------
+    lat_deg, lon_deg : numpy.ndarray
+        Vertex latitudes and longitudes in degrees, shape ``(n_seg + 1,)``.
+
+    Returns
+    -------
+    east_m, north_m : numpy.ndarray
+        Segment offsets, each of shape ``(n_seg,)``.
+    """
+    n_seg = len(lat_deg) - 1
+    east_m = np.zeros(n_seg, dtype=np.float64)
+    north_m = np.zeros(n_seg, dtype=np.float64)
+    for k in range(n_seg):
+        lat_a, lon_a = float(lat_deg[k]), float(lon_deg[k])
+        lat_b, lon_b = float(lat_deg[k + 1]), float(lon_deg[k + 1])
+        phi_mid = 0.5 * (lat_a + lat_b)
+        north_m[k] = meridian_radius_m(phi_mid) * np.radians(lat_b - lat_a)
+        east_m[k] = (
+            prime_vertical_radius_m(phi_mid)
+            * float(np.cos(np.radians(phi_mid)))
+            * np.radians(lon_b - lon_a)
+        )
+    return east_m, north_m
 
 
 def latlon_to_local_xy_spherical_m(
