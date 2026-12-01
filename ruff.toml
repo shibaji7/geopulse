@@ -1,5 +1,5 @@
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 
 [lint]
 select = [
@@ -63,28 +63,28 @@ ignore = [
 # just create merge conflicts when the real implementation lands
 # (see PR #11, #12, #13 for examples). Drop each entry from this list
 # when the corresponding stub becomes real code.
-"src/geopulse/devices/rectifier.py"     = ["D102", "ANN"]
-"src/geopulse/devices/cp_unit.py"       = ["D102", "ANN"]
+"src/geopulse/future/devices/rectifier.py"     = ["D102", "ANN"]
+"src/geopulse/future/devices/cp_unit.py"       = ["D102", "ANN"]
 "src/geopulse/devices/harmonics.py"     = ["ANN"]
-"src/geopulse/network/cable.py"         = ["D102", "ANN"]
+"src/geopulse/future/network/cable.py"         = ["D102", "ANN"]
 "src/geopulse/network/railway.py"       = ["D102", "ANN"]
-"src/geopulse/network/graph.py"         = ["ANN"]
-"src/geopulse/network/thevenin.py"      = ["ANN"]
-"src/geopulse/uq/distributions.py"      = ["D102", "ANN"]
-"src/geopulse/uq/montecarlo.py"         = ["ANN"]
-"src/geopulse/uq/sensitivity.py"        = ["ANN"]
-"src/geopulse/viz/spectra.py"           = ["ANN"]
-"src/geopulse/metrics/hotspot.py"       = ["ANN"]
-"src/geopulse/metrics/exceedance.py"    = ["ANN"]
-"src/geopulse/efield/coastal.py"        = ["ANN"]
-"src/geopulse/efield/nonuniform.py"     = ["ANN"]
+"src/geopulse/future/network/graph.py"         = ["ANN"]
+"src/geopulse/future/network/thevenin.py"      = ["ANN"]
+"src/geopulse/future/uq/distributions.py"      = ["D102", "ANN"]
+"src/geopulse/future/uq/montecarlo.py"         = ["ANN"]
+"src/geopulse/future/uq/sensitivity.py"        = ["ANN"]
+"src/geopulse/future/viz/spectra.py"           = ["ANN"]
+"src/geopulse/future/metrics/hotspot.py"       = ["ANN"]
+"src/geopulse/future/metrics/exceedance.py"    = ["ANN"]
+"src/geopulse/future/efield/coastal.py"        = ["ANN"]
+"src/geopulse/future/efield/nonuniform.py"     = ["ANN"]
 "src/geopulse/solver/mna.py"            = ["ANN"]  # STUB — replaced by PR #13
 "src/geopulse/viz/timeseries.py"        = ["ANN"]  # STUB — replaced by PR #7
-"src/geopulse/solver/sparse.py"         = ["ANN"]
-"src/geopulse/solver/pyspice_bridge.py" = ["ANN"]
-"src/geopulse/sources/swmf_mhd.py"      = ["ANN"]
-"src/geopulse/io/geojson.py"            = ["ANN"]
-"src/geopulse/earth/unstructured_3d.py" = ["ANN"]
+"src/geopulse/future/solver/sparse.py"         = ["ANN"]
+"src/geopulse/future/solver/pyspice_bridge.py" = ["ANN"]
+"src/geopulse/future/sources/swmf_mhd.py"      = ["ANN"]
+"src/geopulse/future/io/geojson.py"            = ["ANN"]
+"src/geopulse/future/earth/unstructured_3d.py" = ["ANN"]
 
 [lint.pydocstyle]
 convention = "numpy"
