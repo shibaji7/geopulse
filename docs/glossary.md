@@ -124,5 +124,5 @@ publication policy
   The parameter `policy.assumed`: `warn` (default) emits an {term}`AssumptionWarning`, `error` raises `ConfigurationError` so a run that feeds a paper cannot use a {term}`placeholder`, `ignore` is silent. See [Parameters](user/parameters.md#publication-policy).
 
 MNA
-  Modified Nodal Analysis: nodal analysis extended with extra unknowns (the currents of ideal voltage sources) so that sources with no series resistance can be handled. GeoPulse's MNA solver is planned (in review, shibaji7/geopulse#13).
+  Modified Nodal Analysis: nodal analysis extended with extra unknowns (the currents of ideal voltage sources) so that sources with no series resistance can be handled. GeoPulse's MNA solver ({py:mod}`geopulse.solver.mna`) handles ideal voltage sources in the DC problem; reactive elements are planned.
 ```
