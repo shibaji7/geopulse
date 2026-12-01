@@ -1,0 +1,3 @@
+# Publication policy: what happens when a result rests on an assumed placeholder.
+[policy]
+assumed = { value = "warn", unit = "", status = "setting", source = "warn (default): reading an assumed parameter emits an AssumptionWarning; error: it raises ConfigurationError, for runs that feed a publication; ignore: silent. A value you supply yourself has status override and is never flagged" }

@@ -37,7 +37,6 @@ updates:
           - "scipy"
           - "matplotlib"
           - "h5py"
-          - "pyyaml"
         update-types:
           - "minor"
           - "patch"

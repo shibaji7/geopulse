@@ -38,7 +38,6 @@ dependencies = [
     "scipy>=1.10",
     "matplotlib>=3.7",
     "h5py>=3.8",
-    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -124,7 +123,7 @@ pipeline = "geopulse.network.pipeline:PipelineNetwork"
 where = ["src"]
 
 [tool.setuptools.package-data]
-geopulse = ["py.typed", "devices/data/*.yaml"]
+geopulse = ["py.typed", "config/defaults/*.toml", "devices/data/*.toml"]
 
 [tool.setuptools.dynamic]
 # Single source of truth for the version. Bumping src/geopulse/_version.py
@@ -142,6 +141,9 @@ markers = [
 addopts = "-v --strict-markers --tb=short"
 filterwarnings = [
     "ignore::DeprecationWarning:h5py",
+    # Tests exercise the shipped placeholder K-factors and harmonic table on purpose; the
+    # publication policy has its own tests (pytest.warns overrides this filter).
+    "ignore::geopulse.exceptions.AssumptionWarning",
 ]
 
 [tool.coverage.run]

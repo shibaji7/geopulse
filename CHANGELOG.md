@@ -8,6 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Layered TOML parameters with provenance** (`geopulse.config`,
+  `geopulse.units`). Every number a calculation uses is a table
+  `{value, unit, status, source}` with status `sourced`, `assumed`,
+  `unknown` (`"TBD"`: using it raises `MissingParameterError`), `override`
+  or `setting` (a numerical knob with no physical claim). Three layers, last
+  wins: shipped defaults (`config/defaults/*.toml`, each entry a complete
+  table), your TOML file (a bare value becomes `override`; a typo key is an
+  error with a "did you mean" hint; a value may give its own unit of the same
+  kind), then `--set` / `overrides=`. `load_parameters`, `default_parameters`,
+  `ParameterSet` (`get`, `has`, `param`, `with_overrides`, `counts`,
+  `fingerprint`, `table_md`). Migrated, with no change to the physics: the
+  transformer K-factors, the ACPF `mode`, `max_iter` and `v_tol`, and the
+  logging keys; regression tests pin the old values.
+- **Publication policy** `policy.assumed = warn | error | ignore`. Reading an
+  `assumed` placeholder (the K-factors, the harmonic table) emits an
+  `AssumptionWarning` by default, or raises `ConfigurationError` under
+  `error`, so a clean run under `error` proves every placeholder was replaced.
+  `gic_to_reactive`, `saturation_harmonics` and `solve_coupled` take an
+  optional `params`; `solve_coupled`'s `mode`, `max_iter` and `v_tol` now
+  default from it.
+- **CLI**: `--params FILE` and repeatable `--set section.name=value` on `run`
+  and `params`; new `geopulse params [--status] [--section] [--format
+  table|md|json]`; `geopulse run run.toml` reads the parameter file named by
+  its `parameters` key (relative to the spec) and applies its `[logging]`.
+- `devices.harmonic_table_path` lets you replace the shipped harmonic table with
+  your own calibrated one (validated by `validate_harmonic_table`) instead of
+  editing a file inside `site-packages`.
+- Docs: `docs/user/parameters.md` (with a generated table of every parameter that
+  a test keeps in sync), `docs/user/cli.md`, ADRs 0005 and 0006.
 - **`geopulse.future`** — the documented stubs now live in one place,
   mirroring the package each will move to (`geopulse.future.network.cable`
   becomes `geopulse.network.cable` when implemented), so the real packages
@@ -173,6 +202,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after reconnect, and every input-validation path.
 
 ### Changed (**breaking, pre-1.0**)
+- **TOML is the only configuration and data format.** The pipeline spec is a
+  TOML file (`geopulse run run.toml`); a `.yaml` or `.yml` spec is rejected
+  with a hint. An unknown key in a spec section is now a `ConfigurationError`
+  listing the allowed keys (it was a `TypeError`). `geopulse.config` is a
+  package; `load_config` and the config dataclasses are re-exported from it.
+- The harmonic-injection table is `devices/data/harmonic_injection.toml`
+  (a one-to-one translation of the YAML it replaces).
 - **Python 3.11 or newer** (3.10 reached end of life in October 2026); CI,
   ruff and mypy target 3.11. See ADR 0004.
 - A singular NAM system now raises `TopologyError` (it raised
@@ -185,6 +221,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The default log level is `WARNING` (it was `INFO`).
 
 ### Removed
+- **pyyaml** is no longer a dependency; the core is `numpy`, `scipy`,
+  `matplotlib` and `h5py`. The YAML files that remain in the repository are
+  tooling formats (conda, pre-commit, Read the Docs, GitHub).
 - **loguru** is no longer a dependency and `geopulse.logger` is gone.
   `import geopulse` no longer calls `logger.remove()`, which used to delete
   every loguru handler the host application had registered.

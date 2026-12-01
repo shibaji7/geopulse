@@ -379,5 +379,5 @@ class PipelineNetwork(ConductorNetwork):
 
     @classmethod
     def from_file(cls, path: str) -> "PipelineNetwork":
-        """Load pipeline parameters from a YAML file (WP4)."""
+        """Load pipeline parameters from a TOML file (WP4)."""
         raise NotImplementedYetError("PipelineNetwork.from_file", "WP4")

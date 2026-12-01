@@ -145,7 +145,7 @@ class ConductorNetwork(abc.ABC):
     @classmethod
     @abc.abstractmethod
     def from_file(cls, path: str) -> "ConductorNetwork":
-        """Load a network from disk (JSON, GeoJSON, or YAML).
+        """Load a network from disk (JSON or GeoJSON).
 
         Parameters
         ----------

@@ -65,6 +65,7 @@ from typing import Literal
 import numpy as np
 
 from geopulse.acpf.base import ACPFBackend, ACPFResult
+from geopulse.config import ParameterSet, default_parameters
 from geopulse.devices.transformer import (
     CoreType,
     gic_to_reactive,
@@ -187,11 +188,12 @@ def solve_coupled(
     loads: list[TripCapableLoad],
     backend: ACPFBackend,
     *,
-    mode: Literal["single_pass", "iterated"] = "single_pass",
-    max_iter: int = 20,
-    v_tol: float = 1e-3,
+    mode: Literal["single_pass", "iterated"] | None = None,
+    max_iter: int | None = None,
+    v_tol: float | None = None,
     dt_s: float = 1.0,
     harmonic_max_order: int = 5,
+    params: ParameterSet | None = None,
 ) -> CoupledResult:
     r"""End-to-end coupled solve: GIC → ΔQ → AC power flow → load trip.
 
@@ -209,12 +211,15 @@ def solve_coupled(
     backend : ACPFBackend
         Pre-built AC power-flow backend (``.build()`` already called).
     mode : {"single_pass", "iterated"}, optional
-        Iteration strategy — see module docstring.
+        Iteration strategy — see module docstring. Default: the parameter
+        ``acpf.mode`` (``"single_pass"``).
     max_iter : int, optional
-        Cap on iterations in ``"iterated"`` mode. Default: ``20``.
+        Cap on iterations in ``"iterated"`` mode. Default: the parameter
+        ``acpf.max_iter`` (``20``).
     v_tol : float, optional
         Bus-voltage convergence tolerance in per-unit for
-        ``"iterated"`` mode. Default: ``1e-3``.
+        ``"iterated"`` mode. Default: the parameter ``acpf.v_tol``
+        (``1e-3``).
     dt_s : float, optional
         Time-step in seconds passed to
         :meth:`TripCapableLoad.evaluate` — sets how quickly cumulative
@@ -223,6 +228,11 @@ def solve_coupled(
     harmonic_max_order : int, optional
         Highest harmonic order to include in the injection lookup and
         the RSS-THD aggregate. Default: ``5`` (per spec §6.3).
+    params : ParameterSet, optional
+        Parameters supplying the defaults above and the transformer
+        K-factors and harmonic table. Default: the shipped defaults. While
+        those placeholders are in use the publication policy applies (an
+        :class:`~geopulse.exceptions.AssumptionWarning` by default).
 
     Returns
     -------
@@ -237,13 +247,17 @@ def solve_coupled(
         backend has not been built, or any transformer's ``bus_id``
         cannot be resolved.
     """
+    ps = params if params is not None else default_parameters()
+    mode = mode if mode is not None else ps.get("acpf", "mode")
+    max_iter = int(max_iter if max_iter is not None else ps.get("acpf", "max_iter"))
+    v_tol = float(v_tol if v_tol is not None else ps.get("acpf", "v_tol"))
     if mode not in ("single_pass", "iterated"):
         raise DataError(f"mode must be 'single_pass' or 'iterated', got {mode!r}")
     _check_transformers_have_unique_ids(transformers)
 
     # Step 1: transformer-level derived quantities (invariant under iteration).
-    delta_q_per_bus = _sum_delta_q_by_bus(transformers)
-    harmonic_pct = _sum_harmonics_by_bus(transformers, harmonic_max_order)
+    delta_q_per_bus = _sum_delta_q_by_bus(transformers, ps)
+    harmonic_pct = _sum_harmonics_by_bus(transformers, harmonic_max_order, ps)
     thd_pct = {bus: _rss_thd(row) for bus, row in harmonic_pct.items()}
 
     log.info(
@@ -312,6 +326,7 @@ def _check_transformers_have_unique_ids(
 
 def _sum_delta_q_by_bus(
     transformers: list[TransformerContribution],
+    params: ParameterSet,
 ) -> dict[str, float]:
     """Sum per-transformer ΔQ contributions grouped by bus."""
     out: dict[str, float] = {}
@@ -322,6 +337,7 @@ def _sum_delta_q_by_bus(
             t.core_type,
             v_pu=t.v_pu_nominal,
             k_override=t.k_override,
+            params=params,
         )
         out[t.bus_id] = out.get(t.bus_id, 0.0) + float(dq.nominal)
     return out
@@ -349,6 +365,7 @@ def _effective_per_phase(
 def _sum_harmonics_by_bus(
     transformers: list[TransformerContribution],
     max_order: int,
+    params: ParameterSet,
 ) -> dict[str, dict[int, float]]:
     """Sum per-transformer harmonic-injection contributions by bus."""
     out: dict[str, dict[int, float]] = {}
@@ -360,7 +377,7 @@ def _sum_harmonics_by_bus(
             continue
         i_eff = _effective_per_phase(t.neutral_gic_A, t.n_phases)
         i_val = float(i_eff.nominal if isinstance(i_eff, Uncertain) else i_eff)
-        h = saturation_harmonics(i_val, t.core_type, max_order=max_order)
+        h = saturation_harmonics(i_val, t.core_type, max_order=max_order, params=params)
         row = out.setdefault(t.bus_id, {})
         for order in range(2, max_order + 1):
             row[order] = row.get(order, 0.0) + float(h[order - 1])

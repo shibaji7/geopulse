@@ -192,7 +192,7 @@ Adding a new venue is a one-line dict entry in `PRESETS`. Level-2b heuristics (a
 | `uq.montecarlo` (MC helpers over `Uncertain[T]`) | 🔵 Planned | 0.5.0 | Vectorised propagation |
 | `uq.sensitivity` (Sobol / Morris) | 🔵 Planned | 0.9.0 | For hazard-map studies |
 | `uq.distributions` (canonical priors) | 🔵 Planned | 0.5.0 | Log-normal, Weibull, GPD |
-| `config` (YAML → dataclass) | ✅ Done | 0.1.0 | Used by CLI |
+| `config` (TOML pipeline spec → dataclass; layered TOML parameters with provenance) | ✅ Done | 0.2.0 | Used by CLI |
 | `cli` (`geopulse run|validate|info|earth list`) | ✅ Done | 0.1.0 | argparse-based |
 
 ---

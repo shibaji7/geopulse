@@ -38,17 +38,20 @@ References
 from __future__ import annotations
 
 import logging
+import re
+import tomllib
 from dataclasses import dataclass
 from enum import Enum, auto
 from functools import lru_cache
 from importlib import resources
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
 import numpy as np
-import yaml  # type: ignore[import-untyped]
 
+from geopulse.config import ParameterSet, default_parameters
 from geopulse.devices.base import DeviceModel, DeviceResponse
-from geopulse.exceptions import DataError, NotImplementedYetError
+from geopulse.exceptions import ConfigurationError, DataError, NotImplementedYetError
 from geopulse.uq.uncertain import Uncertain, propagate_uncertainty
 
 log = logging.getLogger(__name__)
@@ -60,6 +63,7 @@ __all__ = [
     "TransformerModel",
     "gic_to_reactive",
     "saturation_harmonics",
+    "validate_harmonic_table",
 ]
 
 
@@ -270,21 +274,35 @@ class CoreType(Enum):
 # (three-limb < five-limb < shell < single-phase bank) but their absolute
 # values MUST be calibrated against the GIC literature (Kappenman;
 # Overbye & Shetye; NERC TPL-007 committee data) before any published
-# result. Use ``k_override`` on :func:`gic_to_reactive` to supply a
-# calibrated value per transformer without touching this table.
+# result. The single source of truth is ``config/defaults/devices.toml``
+# (status ``assumed``); this dict is a read-only view of it. Supply a
+# calibrated value per run in a parameter file (``devices.k_*_Mvar_per_A``)
+# or per transformer with ``k_override`` on :func:`gic_to_reactive`.
 #
 # Units: MVAr/A. Multiplied by ``|I_eff|`` (A per phase) and ``V_pu``
 # (per-unit operating voltage) to give absorbed reactive power in MVAr.
+def _k_param_name(core_type: CoreType) -> str:
+    """Return the parameter name of a core type's K-factor, e.g. ``k_shell_form_Mvar_per_A``."""
+    return f"k_{core_type.name.lower()}_Mvar_per_A"
+
+
 K_FACTOR_PLACEHOLDERS_MVAR_PER_A: dict[CoreType, float] = {
-    CoreType.THREE_LIMB_CORE: 0.3,
-    CoreType.FIVE_LIMB_CORE: 0.6,
-    CoreType.SHELL_FORM: 0.8,
-    CoreType.SINGLE_PHASE_BANK: 1.0,
+    core: float(default_parameters().param("devices", _k_param_name(core)).value)
+    for core in (
+        CoreType.THREE_LIMB_CORE,
+        CoreType.FIVE_LIMB_CORE,
+        CoreType.SHELL_FORM,
+        CoreType.SINGLE_PHASE_BANK,
+    )
     # AUTOTRANSFORMER intentionally absent — see CoreType docstring.
 }
 
 
-def _resolve_k(core_type: CoreType, k_override: Uncertain | float | None) -> Uncertain | float:
+def _resolve_k(
+    core_type: CoreType,
+    k_override: Uncertain | float | None,
+    params: ParameterSet | None = None,
+) -> Uncertain | float:
     """Return the K to use for this transformer, raising if none is available."""
     if k_override is not None:
         return k_override
@@ -296,7 +314,8 @@ def _resolve_k(core_type: CoreType, k_override: Uncertain | float | None) -> Unc
             "shipped for it. Supply k_override=Uncertain(...) with a calibrated "
             "value or a callable per-transformer estimate."
         )
-    return K_FACTOR_PLACEHOLDERS_MVAR_PER_A[core_type]
+    ps = params if params is not None else default_parameters()
+    return float(ps.get("devices", _k_param_name(core_type)))
 
 
 def _scalar_gic_to_reactive(i_gic_eff: float, k: float, v_pu: float) -> float:
@@ -309,6 +328,7 @@ def gic_to_reactive(
     core_type: CoreType,
     v_pu: float = 1.0,
     k_override: Uncertain | float | None = None,
+    params: ParameterSet | None = None,
 ) -> Uncertain:
     r"""Reactive-power absorption of one transformer under DC bias.
 
@@ -343,7 +363,12 @@ def gic_to_reactive(
         Override the placeholder ``K`` from the module-level table with
         a calibrated value (recommended for published results, required
         for ``CoreType.AUTOTRANSFORMER``). Default: ``None`` (use the
-        placeholder).
+        parameter ``devices.k_<core>_Mvar_per_A``).
+    params : ParameterSet, optional
+        Parameters to read ``K`` from. Default: the shipped defaults. While
+        ``K`` is the shipped placeholder (status ``assumed``) the
+        publication policy applies: an
+        :class:`~geopulse.exceptions.AssumptionWarning` by default.
 
     Returns
     -------
@@ -364,8 +389,8 @@ def gic_to_reactive(
       down at very deep saturation (rule of thumb: |I_eff| > ~30–50 A
       per phase, spec §10 item 4). Document this whenever reporting
       results near or above that regime.
-    * The placeholder K-factors in
-      :data:`K_FACTOR_PLACEHOLDERS_MVAR_PER_A` are order-of-magnitude
+    * The placeholder K-factors (``config/defaults/devices.toml``, also
+      :data:`K_FACTOR_PLACEHOLDERS_MVAR_PER_A`) are order-of-magnitude
       only — see the module docstring warning.
 
     Examples
@@ -385,7 +410,7 @@ def gic_to_reactive(
     >>> dq_u.n_samples > 0
     True
     """
-    k = _resolve_k(core_type, k_override)
+    k = _resolve_k(core_type, k_override, params)
     # If neither input carries uncertainty, the deterministic path avoids
     # Monte-Carlo overhead entirely.
     inputs_are_deterministic = (
@@ -409,7 +434,7 @@ def gic_to_reactive(
 # ---------------------------------------------------------------------------
 
 
-# Map from CoreType members to the corresponding key in the YAML lookup
+# Map from CoreType members to the corresponding section of the harmonic
 # table. AUTOTRANSFORMER is deliberately absent (spec §10 item 3) so a
 # call with that core type falls back to the analytical hook.
 _HARMONIC_TABLE_KEYS: dict[CoreType, str] = {
@@ -418,36 +443,110 @@ _HARMONIC_TABLE_KEYS: dict[CoreType, str] = {
     CoreType.SHELL_FORM: "shell_form",
     CoreType.SINGLE_PHASE_BANK: "single_phase_bank",
 }
+_ORDER_KEY = re.compile(r"order_(\d+)_pct")
+
+
+def _is_number(x: Any) -> bool:
+    """Return True for a real number (``bool`` does not count)."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _check_breakpoints(source: str, core: str, bp: Any) -> None:
+    """Breakpoints: at least two numbers, starting at 0 A and strictly increasing."""
+    if not isinstance(bp, list) or len(bp) < 2 or not all(_is_number(x) for x in bp):
+        raise DataError(f"{source}: [{core}] needs breakpoints_A, a list of at least 2 numbers")
+    if bp[0] != 0 or any(b <= a for a, b in zip(bp, bp[1:], strict=False)):
+        raise DataError(
+            f"{source}: [{core}] breakpoints_A must start at 0 A and strictly increase, got {bp}"
+        )
+
+
+def _check_curve(source: str, core: str, key: str, curve: Any, n: int) -> None:
+    """One harmonic curve: ``n`` non-negative numbers, zero at 0 A, named ``order_N_pct`` with N >= 2."""
+    m = _ORDER_KEY.fullmatch(key)
+    if m is None or int(m.group(1)) < 2:
+        raise DataError(
+            f"{source}: [{core}] has unknown key {key!r} (expected order_N_pct, N >= 2)"
+        )
+    if not isinstance(curve, list) or len(curve) != n or not all(_is_number(x) for x in curve):
+        raise DataError(f"{source}: [{core}] {key} must be {n} numbers, one per breakpoint")
+    if curve[0] != 0 or min(curve) < 0:
+        raise DataError(f"{source}: [{core}] {key} must be non-negative and zero at 0 A")
+
+
+def validate_harmonic_table(table: Any, source: str = "harmonic table") -> None:
+    """Check the structure of a harmonic-injection table.
+
+    A table has one section per core type (``three_limb_core``, ...), each
+    with ``breakpoints_A`` (starting at 0 A, strictly increasing) and one
+    ``order_N_pct`` curve per harmonic order N >= 2: non-negative, zero at
+    0 A, one value per breakpoint.
+
+    Parameters
+    ----------
+    table : dict
+        The parsed TOML content.
+    source : str, optional
+        Name used in error messages (a file path, for example).
+
+    Raises
+    ------
+    DataError
+        If the structure is wrong; the message names the section and key.
+    """
+    if not isinstance(table, dict) or not table:
+        raise DataError(f"{source}: must be a non-empty table with one section per core type")
+    for core, row in table.items():
+        if not isinstance(row, dict):
+            raise DataError(f"{source}: [{core}] must be a table")
+        _check_breakpoints(source, core, row.get("breakpoints_A"))
+        for key, curve in row.items():
+            if key != "breakpoints_A":
+                _check_curve(source, core, key, curve, len(row["breakpoints_A"]))
 
 
 @lru_cache(maxsize=1)
-def _load_harmonic_injection_table() -> dict[str, dict[str, list[float]]]:
-    """Read the placeholder harmonic-injection table shipped with the package.
+def _builtin_harmonic_table() -> dict[str, Any]:
+    """Read the placeholder harmonic-injection table shipped with the package (cached)."""
+    resource = resources.files("geopulse.devices.data").joinpath("harmonic_injection.toml")
+    with resource.open("rb") as f:
+        data = tomllib.load(f)
+    validate_harmonic_table(data, "harmonic_injection.toml (shipped)")
+    return data
 
-    Cached — the YAML is parsed at most once per process. Returns the
-    raw dict so tests can inspect it directly.
+
+def _load_harmonic_injection_table(params: ParameterSet | None = None) -> dict[str, Any]:
+    """Return the harmonic table chosen by ``devices.harmonic_table_path``.
+
+    ``"builtin"`` is the shipped placeholder (cached; status ``assumed``, so
+    the publication policy applies); any other value is the path of your
+    own TOML table, read on each call and validated.
     """
-    with (
-        resources.files("geopulse.devices.data")
-        .joinpath("harmonic_injection.yaml")
-        .open("r", encoding="utf-8") as f
-    ):
-        data = yaml.safe_load(f)
-    if not isinstance(data, dict):
-        raise DataError(
-            "harmonic_injection.yaml did not parse to a mapping — the shipped data file is corrupt"
+    ps = params if params is not None else default_parameters()
+    path = str(ps.get("devices", "harmonic_table_path"))
+    if path == "builtin":
+        return _builtin_harmonic_table()
+    file = Path(path)
+    if not file.is_file():
+        raise ConfigurationError(
+            f"devices.harmonic_table_path: file not found: {path}",
+            hint="use 'builtin' or the path of a table in the shipped format",
         )
+    try:
+        with file.open("rb") as f:
+            data = tomllib.load(f)
+    except tomllib.TOMLDecodeError as e:
+        raise DataError(f"{path}: invalid TOML: {e}") from e
+    validate_harmonic_table(data, path)
     return data
 
 
 def _scalar_saturation_harmonics(
     i_gic_eff: float,
-    core_type_key: str,
+    row: dict[str, Any],
     max_order: int,
 ) -> np.ndarray:
-    """Deterministic kernel: piecewise-linear lookup + fundamental = 100 %."""
-    table = _load_harmonic_injection_table()
-    row = table[core_type_key]
+    """Deterministic kernel: piecewise-linear lookup in one core type's row + fundamental = 100 %."""
     breakpoints = np.asarray(row["breakpoints_A"], dtype=np.float64)
     out = np.zeros(max_order, dtype=np.float64)
     out[0] = 100.0  # fundamental is 100 % of itself by definition
@@ -472,6 +571,7 @@ def saturation_harmonics(
     core_type: CoreType,
     model: Literal["empirical", "analytical"] = "empirical",
     max_order: int = 5,
+    params: ParameterSet | None = None,
 ) -> np.ndarray:
     r"""Harmonic-current injection driven by half-cycle transformer saturation.
 
@@ -482,8 +582,9 @@ def saturation_harmonics(
     harmonics.
 
     The empirical model looks up a piecewise-linear curve shipped with
-    the package (``geopulse/devices/data/harmonic_injection.yaml``);
-    replace or edit that file to re-calibrate without touching code.
+    the package (``geopulse/devices/data/harmonic_injection.toml``). To
+    re-calibrate without touching code, copy that file, edit it, and set the
+    parameter ``devices.harmonic_table_path`` to your copy.
 
     Parameters
     ----------
@@ -505,6 +606,11 @@ def saturation_harmonics(
     max_order : int, optional
         Highest harmonic order to return. Must satisfy
         ``1 <= max_order <= 40``. Default: ``5``.
+    params : ParameterSet, optional
+        Parameters to read ``devices.harmonic_table_path`` from. Default:
+        the shipped defaults. While the table is the shipped placeholder
+        (status ``assumed``) the publication policy applies: an
+        :class:`~geopulse.exceptions.AssumptionWarning` by default.
 
     Returns
     -------
@@ -517,7 +623,9 @@ def saturation_harmonics(
     DataError
         If ``max_order`` is out of range, or the core type has no
         empirical table entry, or ``model`` is not one of the
-        supported strings.
+        supported strings, or a custom table file is malformed.
+    ConfigurationError
+        If ``devices.harmonic_table_path`` names a file that does not exist.
     NotImplementedYetError
         If ``model="analytical"`` — the analytical B-H integration is
         a future work package.
@@ -572,8 +680,12 @@ def saturation_harmonics(
             "the analytical hook once it lands."
         )
     key = _HARMONIC_TABLE_KEYS[core_type]
+    table = _load_harmonic_injection_table(params)
+    if key not in table:
+        raise DataError(f"the harmonic table has no [{key}] section for {core_type.name}")
+    row = table[key]
     i_val = float(i_gic_eff.nominal if isinstance(i_gic_eff, Uncertain) else i_gic_eff)
-    table_top_A = float(_load_harmonic_injection_table()[key]["breakpoints_A"][-1])
+    table_top_A = float(row["breakpoints_A"][-1])
     if abs(i_val) > table_top_A:
         log.warning(
             "saturation_harmonics: |I_eff| = %.3g A is beyond the table range (%.3g A) for %s; "
@@ -582,4 +694,4 @@ def saturation_harmonics(
             table_top_A,
             core_type.name,
         )
-    return _scalar_saturation_harmonics(i_val, key, max_order)
+    return _scalar_saturation_harmonics(i_val, row, max_order)

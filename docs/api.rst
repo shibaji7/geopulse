@@ -17,6 +17,13 @@ Top-level package
    geopulse.types
    geopulse.geo
    geopulse.config
+   geopulse.config.loader
+   geopulse.config.schema
+   geopulse.config.provenance
+   geopulse.config.overrides
+   geopulse.config.validate
+   geopulse.config.pipeline
+   geopulse.units
    geopulse.log
    geopulse.cli
 
