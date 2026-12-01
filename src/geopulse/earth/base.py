@@ -19,6 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from geopulse.earth.impedance import Impedance
+from geopulse.exceptions import DataError
 
 __all__ = ["ConductivityLayer", "EarthModel"]
 
@@ -42,7 +43,7 @@ class ConductivityLayer:
 
     Raises
     ------
-    ValueError
+    DataError
         If ``conductivity_Sm`` is non-positive, or ``thickness_m`` is
         non-positive and not infinite.
     """
@@ -53,9 +54,9 @@ class ConductivityLayer:
     def __post_init__(self) -> None:
         """Validate physical positivity of both fields."""
         if self.conductivity_Sm <= 0:
-            raise ValueError(f"Conductivity must be positive, got {self.conductivity_Sm} S/m")
+            raise DataError(f"Conductivity must be positive, got {self.conductivity_Sm} S/m")
         if self.thickness_m <= 0 and not np.isinf(self.thickness_m):
-            raise ValueError(f"Thickness must be positive or inf, got {self.thickness_m} m")
+            raise DataError(f"Thickness must be positive or inf, got {self.thickness_m} m")
 
 
 class EarthModel(abc.ABC):

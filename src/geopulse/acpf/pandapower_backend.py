@@ -17,13 +17,16 @@ coupling loop can call it once the implementation lands.
 from __future__ import annotations
 
 import copy
+import logging
 from pathlib import Path
 from typing import Any
 
 from geopulse.acpf.base import ACPFBackend, ACPFResult, LoadDirection, PVCurve
-from geopulse.exceptions import DataError, NotImplementedYetError
+from geopulse.exceptions import DataError, NotImplementedYetError, OptionalDependencyError
 
 __all__ = ["PandapowerBackend"]
+
+log = logging.getLogger(__name__)
 
 
 def _require_pandapower() -> Any:
@@ -31,9 +34,8 @@ def _require_pandapower() -> Any:
     try:
         import pandapower as pp
     except ImportError as exc:
-        raise DataError(
-            "pandapower is required for the AC power-flow backend; install "
-            "with `pip install geopulse[acpf]` (or `pip install pandapower`)."
+        raise OptionalDependencyError(
+            "pandapower", "acpf", feature="the AC power-flow backend"
         ) from exc
     return pp
 
@@ -129,6 +131,11 @@ class PandapowerBackend(ACPFBackend):
             )
         self._network = network
         self._injected_load_idx = []
+        log.debug(
+            "PandapowerBackend.build: %d buses, %d lines",
+            len(self._net.bus),
+            len(self._net.line),
+        )
 
     def inject_reactive(self, delta_q: dict[str, float]) -> None:
         """Apply per-bus reactive absorption as extra bus loads.
@@ -201,6 +208,7 @@ class PandapowerBackend(ACPFBackend):
         except pp.LoadflowNotConverged:
             converged = False
         if not converged:
+            log.warning("pandapower runpp did not converge (init=%r)", init)
             return ACPFResult(
                 converged=False,
                 v_bus_pu={},
@@ -210,6 +218,7 @@ class PandapowerBackend(ACPFBackend):
                 iterations=iterations,
                 metadata={"backend": "pandapower", "reason": "LoadflowNotConverged"},
             )
+        log.debug("pandapower runpp converged in %d iteration(s)", iterations)
         return self._extract_result(iterations=iterations)
 
     def continuation(self, direction: LoadDirection) -> PVCurve:
