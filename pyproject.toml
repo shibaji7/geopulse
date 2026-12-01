@@ -11,7 +11,7 @@ dynamic = ["version"]
 description = "Unified engine for geomagnetically induced currents across grounded infrastructure"
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [
     {name = "Shibaji Chakraborty", email = "chakras2@erau.edu"},
     {name = "Xueling Shi"},
@@ -23,7 +23,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -40,7 +39,6 @@ dependencies = [
     "matplotlib>=3.7",
     "h5py>=3.8",
     "pyyaml>=6.0",
-    "loguru>=0.7",
 ]
 
 [project.optional-dependencies]
@@ -118,7 +116,7 @@ layered_1d = "geopulse.earth.layered_1d:Layered1D"
 nam = "geopulse.solver.nam:NAMSolver"
 
 [project.entry-points."geopulse.networks"]
-cable = "geopulse.network.cable:CableNetwork"
+cable = "geopulse.future.network.cable:CableNetwork"
 powergrid = "geopulse.network.powergrid:PowerGridNetwork"
 pipeline = "geopulse.network.pipeline:PipelineNetwork"
 
@@ -153,15 +151,13 @@ branch = true
 # handled by the exclude_lines rule below (no need to also omit the
 # whole file). Only file-level omits that stay here are:
 #   * _version.py             — trivially uninteresting (version literal),
-#   * earth/unstructured_3d.py — will grow into real physics; measuring
-#                                 partial coverage while it is being
-#                                 written would be misleading,
-#   * solver/sparse.py        — same story (real math will land in
-#                                 stages, not one big drop).
+#   * future/*                — documented stubs that only raise
+#                                 NotImplementedYetError; a module leaves
+#                                 this list by graduating into its real
+#                                 package once it is implemented.
 omit = [
     "src/geopulse/_version.py",
-    "src/geopulse/earth/unstructured_3d.py",
-    "src/geopulse/solver/sparse.py",
+    "src/geopulse/future/*",
 ]
 
 [tool.coverage.report]
