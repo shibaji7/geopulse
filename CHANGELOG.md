@@ -45,6 +45,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   axis (seconds, minutes, hours or UTC datetimes), with per-panel unit
   scaling, y-limits and legends, into new or supplied axes. Colours follow
   the active theme, and `savepath` output is byte-identical on rerun.
+- **Case 07 runs on real Gannon-storm data.** The example reads the bundled
+  Fredericksburg (FRD) 1-minute IAGA-2002 magnetogram of 10-11 May 2024
+  (`benchmarks/gannon2024/`) with `INTERMAGNETSource`, drives a plane-wave
+  E-field through a 1-D Earth, solves NAM on the Horton grid at every minute,
+  and sweeps ground conductivity, with the NERC 8 V/km design field as a
+  reference line.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of
