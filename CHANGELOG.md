@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `geopulse.metrics.thd.compute_thd` gives the IEEE 519-2014 THD as a ratio,
   DC excluded unless `include_dc=True`. `compute_thd` moved from
   `devices.harmonics` (a stub) to `metrics.thd`.
+- `geopulse.future.devices.half_cycle_harmonics` reserves the API for
+  predicting a transformer's excitation-current harmonics from a DC bias
+  with the Walling & Khan (1991) curves (stub, WP3.b; it raises
+  `NotImplementedYetError`). `benchmarks/walling_khan_1991/README.md`
+  describes the CSV format the implementation needs.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of

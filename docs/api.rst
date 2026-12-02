@@ -193,6 +193,7 @@ See :doc:`dev/adr/0002-stubs-live-in-future`.
 
    geopulse.future
    geopulse.future.devices.cp_unit
+   geopulse.future.devices.half_cycle_harmonics
    geopulse.future.devices.rectifier
    geopulse.future.earth.unstructured_3d
    geopulse.future.efield.coastal

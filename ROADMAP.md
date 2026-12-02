@@ -129,7 +129,7 @@ Merge order recommendation: **#6 → #11 → #13 → #7 → #10 → #12 → #9 �
 |--------|--------|---------|-------|
 | `devices.transformer` (Mate 2021 thermal) | ✅ Done | 0.1.0 | Top-oil + hot-spot, bilinear/Tustin |
 | `devices.harmonics.extract_harmonics` (FFT-from-waveform) | 🟡 Partial (PR #10) | 0.2.0 | FFT + IEEE 519 THD; needs W&K curves for the model-based sibling |
-| `devices.half_cycle_harmonics` (model-based, W&K curves) | 🟡 Stub (PR #11) | 0.3.0 | API reserved; blocked on curve transcription |
+| `future.devices.half_cycle_harmonics` (model-based, W&K curves) | 🟡 Stub (PR #11) | 0.3.0 | API reserved; blocked on curve transcription |
 | `devices.rectifier` (full-wave under DC bias) | 🔵 Planned | 0.5.0 | Diode drop + harmonic content |
 | `devices.cp_unit` (cathodic protection response) | 🔵 Planned | 0.5.0 | Rectifier-station shifts from PSP swings; unblocks cases #9, #11, #15 |
 | `devices.blocker` (resistive DC-blocker instrumentation) | ✅ Done (PR #17) | 0.2.0 | Reports V / P / dissipated-energy at a blocker neutral; pairs with `network.helpers.apply_resistive_blocker` for the topology change |

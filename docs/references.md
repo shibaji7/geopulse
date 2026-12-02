@@ -59,7 +59,7 @@ DOIs below were supplied by D. Boteler and verified; see [04](theory/04_networks
 - Kappenman, J.; Overbye, T. J. & Shetye, K. S.; NERC TPL-007 committee data. *(bibliographic details to be completed)*
   Used in: [06](theory/06_devices.md), [07](theory/07_acpf.md). Named in `config/defaults/devices.toml` and the harmonic table as the literature against which the placeholder K-factors and harmonic injection must be calibrated; the linear dQ = K |I_eff| V_pu model.
 - Walling and Khan (1991), "W&K 1991": transformer saturation (half-cycle) curves. *(named in the title of shibaji7/geopulse#11 and in `ROADMAP.md`; full bibliographic details to be completed)*
-  Used in: [06](theory/06_devices.md). The saturation curves the planned model-based `half_cycle_harmonics` (`ROADMAP.md`, v0.3.0) needs.
+  Used in: [06](theory/06_devices.md). The saturation curves the planned model-based `geopulse.future.devices.half_cycle_harmonics` (`ROADMAP.md`, v0.3.0) needs; `benchmarks/walling_khan_1991/README.md` gives the CSV format.
 - Bolduc, L., Granger, M., Paré, G., Saintonge, J., & Brophy, L. (2005). Development of a DC current-blocking device for transformer neutrals. *IEEE Transactions on Power Delivery*, 20(1), 163-168.
   Used in: [06](theory/06_devices.md). The neutral DC-blocking device modelled by `geopulse.devices.blocker`.
 - IEEE Std 1613-2009. *IEEE Standard Environmental and Testing Requirements for Communications Networking Devices Installed in Electric Power Substations*.
