@@ -75,7 +75,7 @@ finally voltages and load trips on the AC grid. Each stage is a package, and eac
 | `geopulse.sources` | magnetic-field input | [01](theory/01_sources.md) | implemented |
 | `geopulse.earth` | conductivity models, surface impedance | [02](theory/02_earth_models.md) | 1-D and coast-effect 2-D |
 | `geopulse.efield` | geoelectric field | [03](theory/03_efield.md) | plane wave |
-| `geopulse.network` | grounded-conductor graphs | [04](theory/04_networks.md) | grid, pipeline; railway in review |
+| `geopulse.network` | grounded-conductor graphs | [04](theory/04_networks.md) | grid, pipeline, railway |
 | `geopulse.solver` | circuit solution | [05](theory/05_solver.md) | NAM; MNA (ideal voltage sources) |
 | `geopulse.devices` | transformers, harmonics, blockers | [06](theory/06_devices.md) | partly |
 | `geopulse.acpf` | AC power-flow coupling | [07](theory/07_acpf.md) | implemented |

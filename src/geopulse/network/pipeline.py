@@ -357,25 +357,15 @@ class PipelineNetwork(ConductorNetwork):
         equirectangular projection.
         """
         del lat_deg, lon_deg  # accepted for ABC symmetry
-        from geopulse.geo import meridian_radius_m, prime_vertical_radius_m
+        from geopulse.geo import segment_offsets_m
 
         n_seg = self.params.n_segments
         ex = np.broadcast_to(np.asarray(ex_Vm, dtype=np.float64), (n_seg,)).copy()
         ey = np.broadcast_to(np.asarray(ey_Vm, dtype=np.float64), (n_seg,)).copy()
 
-        V_th = np.zeros(n_seg, dtype=np.float64)
-        for k in range(n_seg):
-            lat_a, lon_a = float(self._lats[k]), float(self._lons[k])
-            lat_b, lon_b = float(self._lats[k + 1]), float(self._lons[k + 1])
-            phi_mid = 0.5 * (lat_a + lat_b)
-            M = meridian_radius_m(phi_mid)
-            N = prime_vertical_radius_m(phi_mid)
-            dlat_rad = np.radians(lat_b - lat_a)
-            dlon_rad = np.radians(lon_b - lon_a)
-            L_N_m = M * dlat_rad
-            L_E_m = N * float(np.cos(np.radians(phi_mid))) * dlon_rad
-            V_th[k] = ex[k] * L_E_m + ey[k] * L_N_m
-        return V_th
+        east_m, north_m = segment_offsets_m(self._lats, self._lons)
+        v_th: np.ndarray = ex * east_m + ey * north_m
+        return v_th
 
     @classmethod
     def from_file(cls, path: str) -> "PipelineNetwork":

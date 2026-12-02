@@ -13,13 +13,21 @@ from geopulse.network.helpers import (
     evaluate_field_at_branch_midpoints,
     open_line,
 )
+from geopulse.network.railway import (
+    RailwayNetwork,
+    RailwayParameters,
+    rail_to_earth_voltage_analytic,
+)
 
 __all__ = [
     "Branch",
     "ConductorNetwork",
     "Node",
+    "RailwayNetwork",
+    "RailwayParameters",
     "add_tie",
     "apply_resistive_blocker",
     "evaluate_field_at_branch_midpoints",
     "open_line",
+    "rail_to_earth_voltage_analytic",
 ]

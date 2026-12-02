@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the Walling & Khan (1991) curves (stub, WP3.b; it raises
   `NotImplementedYetError`). `benchmarks/walling_khan_1991/README.md`
   describes the CSV format the implementation needs.
+- **Railway track circuits** (`geopulse.network.railway`): `RailwayNetwork`
+  and `RailwayParameters` model a two-rail signalling section as one DSTL
+  conductor (the pipeline's equivalent-pi discretisation) with any number of
+  bonded grounds along the track; node voltages are rail-to-earth potentials.
+  `RailwayNetwork.from_file` reads a TOML file. The shared WGS84 segment
+  geometry moved to `geopulse.geo.segment_offsets_m`, also used by
+  `PipelineNetwork`.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of

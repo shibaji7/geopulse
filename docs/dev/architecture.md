@@ -18,7 +18,7 @@ sources  earth    efield        network                  solver                d
 | `geopulse.sources` | magnetic-field input | `BFieldSource`, `SyntheticSource`, `INTERMAGNETSource`, `SuperMAGSource` | implemented; `swmf_mhd` is planned |
 | `geopulse.earth` | conductivity models and surface impedance | `EarthModel`, `Layered1D`, `ScalarImpedance`, `TensorImpedance`, `get_model` | 1-D and coast-effect 2-D implemented; finite-difference 2-D and 3-D planned |
 | `geopulse.efield` | geoelectric field | `compute_efield_planewave` | plane wave implemented; coastal, convolution, non-uniform planned |
-| `geopulse.network` | grounded-conductor graphs | `ConductorNetwork`, `Node`, `Branch`, `PowerGridNetwork`, `PipelineNetwork`, `TripCapableLoad`, helpers | grid and pipeline implemented; cable, graph, Thevenin planned; railway in review |
+| `geopulse.network` | grounded-conductor graphs | `ConductorNetwork`, `Node`, `Branch`, `PowerGridNetwork`, `PipelineNetwork`, `RailwayNetwork`, `TripCapableLoad`, helpers | grid, pipeline and railway implemented; cable, graph, Thevenin planned |
 | `geopulse.solver` | circuit solution | `Solver`, `NAMSolver`, `solve_nam` | NAM and MNA (DC, ideal voltage sources) implemented; SPICE bridge and sparse planned |
 | `geopulse.devices` | what GIC does to equipment | `TransformerModel`, `CoreType`, `gic_to_reactive`, `saturation_harmonics`, `ResistiveBlocker` | transformer, blocker and FFT harmonics implemented; cathodic protection, rectifier planned |
 | `geopulse.acpf` | AC power-flow coupling | `ACPFBackend`, `PandapowerBackend`, `solve_coupled`, `CoupledResult` | implemented (extra `[acpf]`) |
