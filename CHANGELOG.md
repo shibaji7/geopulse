@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RailwayNetwork.from_file` reads a TOML file. The shared WGS84 segment
   geometry moved to `geopulse.geo.segment_offsets_m`, also used by
   `PipelineNetwork`.
+- **Stacked time-series plots** (`geopulse.viz.timeseries`):
+  `plot_timeseries` draws one `TimeSeriesPanel` per row on a shared time
+  axis (seconds, minutes, hours or UTC datetimes), with per-panel unit
+  scaling, y-limits and legends, into new or supplied axes. Colours follow
+  the active theme, and `savepath` output is byte-identical on rerun.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of
