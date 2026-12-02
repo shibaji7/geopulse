@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0a2] - 2026-12-01
+
+A packaging release that exercises the new release automation; the library
+code is unchanged from 0.3.0a1.
+
+### Changed
+- Every `v*` tag now publishes to TestPyPI first, and PyPI publishing waits for
+  it to succeed (and for the `pypi` environment approval).
+- Read the Docs rebuilds `latest` on every push to `main` and builds a
+  versioned docs page for every release tag (`.github/workflows/docs.yml`,
+  using the `RTD_TOKEN` repository secret).
+
 ## [0.3.0a1] - 2026-12-01
 
 The foundations release. Typed errors, standard logging and layered TOML
