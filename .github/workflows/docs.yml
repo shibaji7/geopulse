@@ -1,0 +1,74 @@
+# Rebuild the documentation on Read the Docs (https://geopulse.readthedocs.io).
+#
+# Read the Docs normally learns about pushes through a GitHub webhook; this
+# workflow does the same job through its API, so the docs stay current even
+# without (or alongside) that webhook:
+#   - every push to main      → build the `latest` version;
+#   - every v* tag (a release) → also activate a version for the tag and
+#     build it, so each release keeps its own docs (/en/<tag>/).
+#
+# One-time setup: create an API token at
+# https://app.readthedocs.org/accounts/tokens/ and store it as the repository
+# secret RTD_TOKEN (Settings → Secrets and variables → Actions). Without the
+# secret the job only prints a notice and succeeds.
+
+name: Docs
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch: {}
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RTD_API: https://readthedocs.org/api/v3/projects/geopulse
+
+jobs:
+  read-the-docs:
+    name: Trigger Read the Docs builds
+    runs-on: ubuntu-latest
+    env:
+      RTD_TOKEN: ${{ secrets.RTD_TOKEN }}
+    steps:
+      - name: Check for the RTD_TOKEN secret
+        id: token
+        run: |
+          if [ -z "$RTD_TOKEN" ]; then
+            echo "::notice::RTD_TOKEN is not set, so no Read the Docs build was triggered. See the header of docs.yml."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build `latest`
+        if: steps.token.outputs.present == 'true'
+        run: |
+          code=$(curl -sS -o resp.json -w '%{http_code}' -X POST \
+            -H "Authorization: Token $RTD_TOKEN" "$RTD_API/versions/latest/builds/")
+          cat resp.json; echo
+          [ "$code" = "202" ] || { echo "::error::Read the Docs refused the build (HTTP $code)"; exit 1; }
+
+      - name: Activate and build the release version
+        if: steps.token.outputs.present == 'true' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          slug="${GITHUB_REF_NAME}"
+          # Read the Docs creates the version once it has seen the tag; wait for it.
+          for i in $(seq 1 20); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Token $RTD_TOKEN" "$RTD_API/versions/$slug/")
+            [ "$code" = "200" ] && break
+            sleep 30
+          done
+          if [ "$code" != "200" ]; then
+            echo "::warning::Read the Docs has no version '$slug' yet (HTTP $code). Activate it under Versions, or add an automation rule that activates new v* tags."
+            exit 0
+          fi
+          curl -sS -f -X PATCH -H "Authorization: Token $RTD_TOKEN" -H "Content-Type: application/json" \
+            -d '{"active": true, "hidden": false}' "$RTD_API/versions/$slug/"
+          code=$(curl -sS -o resp.json -w '%{http_code}' -X POST \
+            -H "Authorization: Token $RTD_TOKEN" "$RTD_API/versions/$slug/builds/")
+          cat resp.json; echo
+          [ "$code" = "202" ] || { echo "::error::Read the Docs refused the build of $slug (HTTP $code)"; exit 1; }

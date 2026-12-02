@@ -386,11 +386,23 @@ Under the current model, releases are cut directly from `main`:
 5. Promote to a GitHub Release: `gh release create vX.Y.Z --notes-from-tag`
    (add `--prerelease` for alphas/betas/RCs).
 
-The OIDC-based publish workflow at
-[`.github/workflows/release.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/release.yml)
-picks up the `v*` tag, builds sdist + wheel (both stamped with the
-version read from `_version.py`), and publishes to PyPI without any
-long-lived API tokens.
+Pushing the tag starts everything else automatically:
+
+* [`.github/workflows/release.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/release.yml)
+  builds sdist + wheel (stamped with the version from `_version.py`),
+  publishes them to **TestPyPI**, and then, once TestPyPI has accepted
+  them, to **PyPI**, through OIDC trusted publishing with no long-lived
+  tokens. The PyPI step waits for a reviewer to approve the `pypi`
+  environment (Actions → Release → the run → *Review deployments*).
+  A manual *Run workflow* publishes to TestPyPI only, as a rehearsal.
+* [`.github/workflows/docs.yml`](https://github.com/shibaji7/geopulse/blob/main/.github/workflows/docs.yml)
+  asks Read the Docs to rebuild `latest`, and to activate and build a
+  version named after the tag (`/en/vX.Y.Z/`). It also rebuilds `latest`
+  on every push to `main`. It needs the repository secret `RTD_TOKEN`
+  (a Read the Docs API token); without it the job only prints a notice.
+
+Read the Docs keeps `stable` for the newest non-pre-release tag, so
+alphas appear under their own version and under `latest`.
 
 Once the project adopts gitflow (see [Branch Strategy](#branch-strategy)),
 this will switch to `release/vX.Y` stabilisation branches with
