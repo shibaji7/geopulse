@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   threshold); `exceedance_curve` returns the empirical `P(|X| >= x)` of
   Pulkkinen et al. (2012) on a log or linear grid. NaN and inf samples are
   dropped.
+- **Harmonics and THD**: `geopulse.devices.harmonics.extract_harmonics`
+  returns a `HarmonicSpectrum` (RMS amplitude at each integer multiple of the
+  fundamental from an FFT, DC kept separately), and
+  `geopulse.metrics.thd.compute_thd` gives the IEEE 519-2014 THD as a ratio,
+  DC excluded unless `include_dc=True`. `compute_thd` moved from
+  `devices.harmonics` (a stub) to `metrics.thd`.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of

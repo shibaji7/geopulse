@@ -4,7 +4,7 @@
 **Alpha release: check before you use it.** GeoPulse is {term}`alpha software <alpha release>`: the equations, parameter values and results in these pages are not independently verified, some parameters are placeholders, and the models and API **will change in future versions**.
 :::
 
-> **Status:** implemented (summary statistics and exceedance curves, `metrics.gic`); in review (THD, shibaji7/geopulse#10); planned (return period, hot-spot proxy) · **Code:** `geopulse.metrics`, `geopulse.devices.harmonics`; stubs in `geopulse.future.metrics`
+> **Status:** implemented (summary statistics and exceedance curves, `metrics.gic`; THD, `metrics.thd`); planned (return period, hot-spot proxy) · **Code:** `geopulse.metrics`, `geopulse.devices.harmonics`; stubs in `geopulse.future.metrics`
 
 ## The question
 
@@ -45,13 +45,13 @@ returned as `(levels, prob)` on `n_points` levels (100 by default) spanning the 
 
 **Return period** (`future.metrics.exceedance.return_period`, WP4, planned). The expected recurrence interval of a GIC level. By the usual definition it is the reciprocal of the annual rate of events that exceed the level; the stub does not fix an estimator, and the roadmap schedules multi-signal and per-substation exceedance maps for 0.5.0.
 
-**Total harmonic distortion** (`metrics.thd.compute_thd`, and `devices.harmonics.extract_harmonics` / `compute_thd`, WP3, in review as shibaji7/geopulse#10). Harmonics are extracted from a current waveform by FFT, and the THD is the harmonic content relative to the fundamental,
+**Total harmonic distortion** ({py:func}`~geopulse.metrics.thd.compute_thd`, implemented). {py:func}`~geopulse.devices.harmonics.extract_harmonics` takes a uniformly sampled current waveform and returns a {py:class}`~geopulse.devices.harmonics.HarmonicSpectrum`: the RMS amplitude at each integer multiple of the fundamental (40 orders by default, from the FFT bin nearest each multiple), with the DC component kept separately. The THD is the harmonic content relative to the fundamental, returned as a ratio (multiply by 100 for percent),
 
 $$
 \mathrm{THD} = \frac{\sqrt{\sum_{n=2}^{N} I_n^2}}{I_1}.
 $$
 
-The roadmap says the {term}`THD` function follows IEEE 519-2014, with DC excluded by default and an opt-in flag. The code does not encode IEEE 519's limits, so compare with them yourself. Note that the coupled AC solve of [chapter 07](07_acpf.md) does not use this function: it estimates bus THD as the root-sum-square of the table's injection percentages.
+The {term}`THD` follows the IEEE 519-2014 definition, with DC excluded by default; `include_dc=True` folds it in (the distortion-factor definition). The code does not encode IEEE 519's limits, so compare with them yourself. Note that the coupled AC solve of [chapter 07](07_acpf.md) does not use this function: it estimates bus THD as the root-sum-square of the table's injection percentages.
 
 **Hot-spot proxy** (`future.metrics.hotspot.hotspot_proxy`, WP3, planned for 0.3.0). A transformer hot-spot estimate straight from a GIC time series, wrapping the outputs of `geopulse.devices.transformer`.
 
@@ -103,8 +103,8 @@ summary_stats(gic)
 | Item | Location | Status | Tests |
 |---|---|---|---|
 | `GICStats`, `summary_stats`, `exceedance_curve` | `geopulse.metrics.gic` | implemented | `tests/unit/test_metrics/test_gic.py` |
-| `compute_thd` | `geopulse.metrics.thd` | in review (shibaji7/geopulse#10) | none yet |
-| `extract_harmonics`, `compute_thd` | `geopulse.devices.harmonics` | in review (shibaji7/geopulse#10) | none yet |
+| `compute_thd` | `geopulse.metrics.thd` | implemented | `tests/unit/test_metrics/test_thd.py` |
+| `HarmonicSpectrum`, `extract_harmonics` | `geopulse.devices.harmonics` | implemented | `tests/unit/test_devices/test_harmonics.py` |
 | `return_period` | `geopulse.future.metrics.exceedance` | planned (WP4) | `tests/unit/test_future.py` |
 | `hotspot_proxy` | `geopulse.future.metrics.hotspot` | planned (WP3) | `tests/unit/test_future.py` |
 | hot-spot, blocker and coupled-run results | [chapters 06](06_devices.md) and [07](07_acpf.md) | implemented | see those chapters |
