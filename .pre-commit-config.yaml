@@ -19,8 +19,11 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
+      # Vendored benchmark data stays byte-identical to its upstream source.
       - id: trailing-whitespace
+        exclude: ^benchmarks/uiuc150/.*\.(raw|gic|csv)$
       - id: end-of-file-fixer
+        exclude: ^benchmarks/uiuc150/.*\.(raw|gic|csv)$
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files

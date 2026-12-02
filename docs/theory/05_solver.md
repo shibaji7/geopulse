@@ -153,6 +153,7 @@ Wrong array shapes raise {py:class}`~geopulse.exceptions.ShapeMismatchError`; an
 | `solve_nam`, `NAMSolver` | `geopulse.solver.nam` | `tests/unit/test_solver/test_nam.py` |
 | `Solver`, `SolverResult` | `geopulse.solver.base` | `tests/unit/test_solver/test_nam.py` |
 | Horton (2012) Table VII benchmark | `benchmarks/horton2012/`, `examples/case_studies/case_23_horton_benchmark.py` | `tests/integration/test_nam_benchmark.py` |
+| UIUC150 against PowerWorld 23 | `benchmarks/uiuc150/` | `tests/integration/test_uiuc150_benchmark.py` |
 | MNA solver with ideal voltage sources: `solve_mna`, `MNASolver`, `VoltageSource` | `geopulse.solver.mna` | `tests/unit/test_solver/test_mna.py` |
 | SPICE bridge (nonlinear transient) | `geopulse.future.solver.pyspice_bridge` (stub, WP3) | none yet |
 | sparse solve | `geopulse.future.solver.sparse` (stub, WP2) | none yet |

@@ -126,6 +126,15 @@ class MatpowerGMDCase:
     ac_branches : list of dict
         AC-side branches, retained for case-configuration helpers (each has
         ``f``, ``t``, ``rateA``, ``ratio``, ``status``).
+    meta : dict
+        Reader-specific extras; empty for MATPOWER-GMD files. The PSS/E reader
+        (:func:`geopulse.io.psse_gic.read`) records its source format, rules,
+        assumptions and transformer list here.
+
+    Notes
+    -----
+    A ``dc_branches`` entry may carry ``coupled = False``: it then gets no
+    induced voltage (a line shorter than the reader's minimum length).
     """
 
     source_path: Path
@@ -135,6 +144,7 @@ class MatpowerGMDCase:
     bus_latlon: dict[int, tuple[float, float]] = field(default_factory=dict)
     ac_bus_kv: dict[int, float] = field(default_factory=dict)
     ac_branches: list[dict] = field(default_factory=list)
+    meta: dict = field(default_factory=dict)
 
 
 def read_matpower_gmd(path: str | Path) -> MatpowerGMDCase:

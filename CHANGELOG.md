@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `geopulse.io.psse_gic`: read a PSS/E v33 `.raw` case and its version-3 `.gic`
+  file into the DC (GIC) network, with PowerWorld's rules as ported from
+  PowerModelsGMD.jl: substation grounding (given, overridden or assumed and
+  flagged), line resistances and a minimum coupled length, grounded-wye,
+  delta and autotransformer windings, three-winding units, blocking devices,
+  neutral resistors and implicit generator step-ups. `effective_gic` gives
+  PowerWorld's per-phase effective transformer GIC, and
+  `PowerGridNetwork.from_psse(raw, gic)` loads a network in one call (#41).
+- `benchmarks/uiuc150/`: the UIUC 150-bus grid and PowerWorld 23's solution for
+  a 1 V/km eastward field; bus voltages, line flows and transformer GIC agree
+  within 0.25 % (`tests/integration/test_uiuc150_benchmark.py`).
+- `MatpowerGMDCase.meta` for reader-specific extras, and a `coupled = False`
+  branch flag that `PowerGridNetwork` honours (no induced voltage).
+
 ## [0.3.0a2] - 2026-12-01
 
 A packaging release that exercises the new release automation; the library
