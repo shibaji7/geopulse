@@ -67,11 +67,79 @@ from geopulse.solver.base import Solver, SolverResult
 if TYPE_CHECKING:  # pragma: no cover
     from geopulse.network.base import ConductorNetwork
 
-__all__ = ["NAMSolver", "solve_nam"]
+__all__ = ["NAMSolver", "in_service_conductances", "solve_nam"]
 
 log = logging.getLogger(__name__)
 
 _VALID_LABELS = ("NAM", "LPm")
+
+
+_OPEN_TOL = 1e-9
+
+
+def in_service_conductances(
+    network_admittance: np.ndarray,
+    branch_endpoints: np.ndarray,
+    branch_conductances: np.ndarray,
+) -> np.ndarray:
+    r"""Scale each branch's conductance by how much of it is still in ``[Y^n]``.
+
+    The solver takes ``[Y^n]`` as one input and builds the driving current
+    :math:`J^e` and the branch currents from the network's own branches as
+    another. If ``[Y^n]`` was edited after assembly (see
+    :func:`geopulse.network.helpers.open_line`), the two disagree: an opened
+    line would still inject its Thévenin source and report a current. This
+    function reconciles them, so ``[Y^n]`` is the single source of truth about
+    which lines are in service.
+
+    For every pair of nodes the conductance still present in ``[Y^n]`` is
+    compared with the sum of that pair's branch conductances. A fully removed
+    pair gets zero conductance; a partly removed pair (a line opened out of
+    several in parallel) shares what is left in proportion to the branches'
+    own conductances. Conductance *added* to ``[Y^n]`` (a tie, see
+    :func:`geopulse.network.helpers.add_tie`) carries no source and leaves the
+    branches untouched.
+
+    Parameters
+    ----------
+    network_admittance : numpy.ndarray
+        ``[Y^n]``, shape ``(n_nodes, n_nodes)``, Siemens.
+    branch_endpoints : numpy.ndarray
+        ``(from, to)`` node indices of every branch, shape ``(n_branches, 2)``.
+    branch_conductances : numpy.ndarray
+        ``1 / R`` of every branch as built from the network, Siemens.
+
+    Returns
+    -------
+    numpy.ndarray
+        The conductance each branch really contributes, Siemens; equal to
+        ``branch_conductances`` when ``[Y^n]`` was not edited.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> Y = np.array([[1.0, -1.0], [-1.0, 1.0]])
+    >>> ends, g = np.array([[0, 1]]), np.array([1.0])
+    >>> in_service_conductances(Y, ends, g)
+    array([1.])
+    >>> in_service_conductances(np.zeros((2, 2)), ends, g)   # the line was opened
+    array([0.])
+    """
+    y = np.asarray(network_admittance, dtype=np.float64)
+    g = np.asarray(branch_conductances, dtype=np.float64)
+    out = g.copy()
+    pairs = [(min(int(i), int(j)), max(int(i), int(j))) for i, j in branch_endpoints]
+    total: dict[tuple[int, int], float] = {}
+    for (a, b), gk in zip(pairs, g, strict=True):
+        if a != b:
+            total[(a, b)] = total.get((a, b), 0.0) + float(gk)
+    for k, (a, b) in enumerate(pairs):
+        if a == b or total[(a, b)] <= 0.0:
+            continue
+        kept = -0.5 * (y[a, b] + y[b, a]) / total[(a, b)]
+        if kept < 1.0 - _OPEN_TOL:
+            out[k] = g[k] * max(kept, 0.0) if kept > _OPEN_TOL else 0.0
+    return out
 
 
 def solve_nam(
@@ -256,6 +324,8 @@ class NAMSolver(Solver):
             dtype=np.int64,
         )
         conductances = np.array([1.0 / b.resistance_Ohm for b in branches], dtype=np.float64)
+        if network_admittance.shape == (len(nodes), len(nodes)):
+            conductances = in_service_conductances(network_admittance, endpoints, conductances)
 
         log.info(
             "NAMSolver(%s): solving %d nodes, %d branches",

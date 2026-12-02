@@ -78,13 +78,13 @@ The helpers in {py:mod}`geopulse.network.helpers` return **copies** of the assem
 |---|---|---|
 | {py:func}`~geopulse.network.helpers.apply_resistive_blocker` | sets $Z_e[i,i]$ at chosen nodes | $10^{12}$ ohm models an open neutral (a DC-blocking capacitor); a few ohms a neutral resistor |
 | {py:func}`~geopulse.network.helpers.add_tie` | adds a conductance between two nodes | a tie has no source voltage |
-| {py:func}`~geopulse.network.helpers.open_line` | removes a line's conductance from $Y_n$ | **see the caution below** |
+| {py:func}`~geopulse.network.helpers.open_line` | removes a line's conductance from $Y_n$ | the solver then drops that line's source too (below) |
 | {py:func}`~geopulse.network.helpers.evaluate_field_at_branch_midpoints` | samples `field_fn(x_km, y_km)` at each branch midpoint | returns the per-branch arrays `compute_thevenin_voltages` accepts |
 
 Blocking one substation does not remove current; it moves it. A blocker at Sub 6 of EPRI21 under the same 1 V/km eastward field takes that substation's GIC from 354.1 A to 0, changes Sub 3 from -109.1 A to +10.5 A (the sign flips), and raises Sub 8 from 134.0 A to 205.4 A. The GIC into the ground still sums to zero over the eight substations.
 
-:::{warning}
-**`open_line` edits only $Y_n$.** The solver builds its driving currents from the network's own branch list, so an "opened" line still injects its source voltage. In a 3-segment pipeline test, opening the middle segment this way left 142 A flowing in it and node voltages of up to 226 V instead of at most 6.6 V. Until the helper and the solver are reconciled, also set the opened branch's entry of `V_th` to zero before solving; that reproduces the correct node voltages (the current reported for the opened branch is then not meaningful and must be ignored). `apply_resistive_blocker` and `add_tie` do not have this problem, because neither involves a source voltage.
+:::{note}
+**How an opened line is treated.** `open_line` edits only $Y_n$; the solver reads that matrix as the record of which lines are in service ({py:func}`~geopulse.solver.nam.in_service_conductances`). A line whose conductance is fully removed injects no source and carries no current; when one of several parallel lines between the same two nodes is opened, the conductance left is shared among them in proportion; conductance added by `add_tie` carries no source. Before this was fixed, an opened line still injected its source: in a 3-segment pipeline test it left 142 A in the opened segment and node voltages of up to 226 V instead of at most 6.6 V. Matrices you have not edited give the same results as before, to the bit.
 :::
 
 ## Parameters
@@ -173,7 +173,6 @@ Bad inputs raise {py:class}`~geopulse.exceptions.DataError` (non-positive pipeli
 - **The pipeline discretisation needs care.** Keep $\gamma\,\Delta\ell$ well below one; about 30 segments for a 100 km pipe gives sub-percent agreement with the closed form once the geometry is consistent.
 - **The MATPOWER reader is narrow.** It understands the GMD sections of files like `epri21.m`; other MATPOWER files are out of scope.
 - **Two substations are placed from a paper, not a file.** The Horton Table I coordinates for Sub 1 and Switching Station 7 are a hard-coded fallback, used for maps only.
-- **`open_line` is unsafe with the solver as it stands** (see the warning above).
 - **Three network types are not available.** Submarine cable, graph utilities and a standalone Thevenin function are stubs ({py:class}`~geopulse.exceptions.NotImplementedYetError`, WP2). The railway model is written and under review in shibaji7/geopulse#12 but is still a stub on this branch.
 - **A documentation inconsistency.** The `powergrid` module docstring says line integrals use a local projection about the network mean; the code actually uses per-branch midpoint radii of curvature, as described above.
 

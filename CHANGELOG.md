@@ -250,6 +250,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   every loguru handler the host application had registered.
 
 ### Fixed
+- **An opened line now carries no current.** `NAMSolver.solve` took `[Y^n]`
+  from the caller but built the driving current and the branch currents from
+  the network's own branches, so a line removed with
+  `geopulse.network.helpers.open_line` still injected its Thévenin source and
+  reported a current (on a 3-segment test: 142 A and node voltages up to 226 V
+  instead of at most 6.6 V). The solver now reads `[Y^n]` as the record of which
+  lines are in service, through the new `geopulse.solver.nam.in_service_conductances`:
+  a fully removed pair gets zero conductance, a partly removed pair (a line
+  opened out of several in parallel) shares what is left in proportion, and
+  conductance added by `add_tie` carries no source. Matrices that were not edited
+  give bit-identical results (checked on EPRI21 and the pipeline model). The
+  `helpers` module example also used a keyword that does not exist
+  (`g_line=`; the parameter is `line_conductance_S`).
 - `PowerGridNetwork` now places `dc_sub1` and `dc_sub7` on the map
   (issue #22). Both nodes have no branch neighbours in the shipped
   Horton EPRI21 MATPOWER file (T1 is entirely omitted; Sw.Sta 7 is

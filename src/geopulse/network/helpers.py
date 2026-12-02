@@ -17,6 +17,9 @@ Three families of helper live here:
      (or a neutral-grounding-resistor tighter than baseline).
    * :func:`open_line` — remove a transmission-line branch from
      ``[Y^n]`` (equivalent to opening the line at both ends).
+     :class:`~geopulse.solver.nam.NAMSolver` reads ``[Y^n]`` as the record
+     of which lines are in service, so the opened line also loses its
+     Thévenin source and carries no current.
    * :func:`add_tie` — add a new conductive path between two nodes.
 
 2. **Spatial-field sampling** — evaluate a user-supplied
@@ -56,7 +59,7 @@ Typical scenario-sweep pattern
     scenarios = {
         "baseline":       (Y_base, Z_base),
         "blocker at sub6": (Y_base, apply_resistive_blocker(Z_base, [6], 1e12)),
-        "line 3->5 open":  (open_line(Y_base, 3, 5, g_line=1.0/2.5), Z_base),
+        "line 3->5 open":  (open_line(Y_base, 3, 5, line_conductance_S=1.0/2.5), Z_base),
     }
     for label, (Y, Z) in scenarios.items():
         result = NAMSolver().solve(net, Y, Z, V_th)
