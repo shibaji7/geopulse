@@ -5,8 +5,7 @@ Auto-generated from NumPy-style docstrings in ``src/geopulse/``. Each
 module below expands to a dedicated page with all public classes,
 functions, and their signatures.
 
-A module that is still a stub (``network.railway``,
-``devices.harmonics``, ``metrics.gic``, ``metrics.thd``, ``viz.timeseries``)
+A module that is still a stub (``network.railway``, ``devices.harmonics``, ``metrics.thd``, ``viz.timeseries``)
 has an open pull request that implements it; everything under
 ``geopulse.future`` is planned. Both raise
 :class:`~geopulse.exceptions.NotImplementedYetError` when called, naming their

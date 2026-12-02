@@ -76,8 +76,10 @@ DOIs below were supplied by D. Boteler and verified; see [04](theory/04_networks
 
 ## Metrics and statistics
 
-- NERC GIC-90 and Pulkkinen (2012), exceedance curves. *(bibliographic details to be completed; named in the metrics table of `ROADMAP.md`)*
-  Used in: [09](theory/09_metrics.md). The summary-statistics and exceedance-curve conventions planned for `metrics.gic`.
+- North American Electric Reliability Corporation. TPL-007-4, *Transmission System Planned Performance for Geomagnetic Disturbance Events* (the GIC-90 convention).
+  Used in: [09](theory/09_metrics.md). The 90th percentile reported by `metrics.gic.summary_stats`.
+- Pulkkinen, A., Bernabeu, E., Eichner, J., Beggan, C., & Thomson, A. W. P. (2012). Generation of 100-year geoelectric hazard maps for the mid-Atlantic United States. *Space Weather*, 10(4), S04003. https://doi.org/10.1029/2011SW000750
+  Used in: [09](theory/09_metrics.md). The empirical exceedance-curve estimator of `metrics.gic.exceedance_curve`.
 
 ## Software
 

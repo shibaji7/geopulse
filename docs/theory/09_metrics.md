@@ -4,7 +4,7 @@
 **Alpha release: check before you use it.** GeoPulse is {term}`alpha software <alpha release>`: the equations, parameter values and results in these pages are not independently verified, some parameters are placeholders, and the models and API **will change in future versions**.
 :::
 
-> **Status:** planned (the numbers exist in other chapters' outputs; the `metrics` package is the planned home for summarising them; two modules are in review) · **Code:** `geopulse.metrics`, `geopulse.devices.harmonics`; stubs in `geopulse.future.metrics`
+> **Status:** implemented (summary statistics and exceedance curves, `metrics.gic`); in review (THD, shibaji7/geopulse#10); planned (return period, hot-spot proxy) · **Code:** `geopulse.metrics`, `geopulse.devices.harmonics`; stubs in `geopulse.future.metrics`
 
 ## The question
 
@@ -25,9 +25,9 @@ This chapter is mostly a statement of intent, and it says so. The `geopulse.metr
 
 Each of these is a single-run result. What is missing is the summary across time and across events.
 
-### What the stubs define
+### What the package defines
 
-**Summary statistics** (`metrics.gic.summary_stats`, work package WP2, in review as shibaji7/geopulse#9). The roadmap lists peak, RMS, the 50th, 90th and 99th percentiles, and the duration above a threshold, with the note "NERC GIC-90 alignment". For a series $I_k$ of $N$ samples:
+**Summary statistics** ({py:func}`~geopulse.metrics.gic.summary_stats`, implemented). It returns a {py:class}`~geopulse.metrics.gic.GICStats` with the peak and RMS, the 50th, 90th and 99th percentiles of $\lvert I\rvert$ (the 90th is the NERC GIC-90 convention of TPL-007-4), the number of finite samples used (NaN and inf are dropped), and the time above each threshold (5, 10, 50 and 100 A by default). For a series $I_k$ of $N$ samples with step $\Delta t$ (`dt_s`):
 
 $$
 I_\mathrm{peak} = \max_k \lvert I_k\rvert, \qquad
@@ -35,13 +35,13 @@ I_\mathrm{rms} = \sqrt{\tfrac{1}{N}\textstyle\sum_k I_k^2}, \qquad
 T_{>x} = \Delta t \cdot \#\{k : \lvert I_k\rvert > x\}
 $$
 
-**Exceedance curve** (named `exceedance_curve` in the roadmap, "Pulkkinen 2012 style", in review in the same pull request). The empirical fraction of time above each level $x$,
+**Exceedance curve** ({py:func}`~geopulse.metrics.gic.exceedance_curve`, implemented; the empirical estimator of Pulkkinen et al. 2012, with no parametric fit). The fraction of samples at or above each level $x$,
 
 $$
-F(x) = \frac{\#\{k : \lvert I_k\rvert > x\}}{N},
+F(x) = \frac{\#\{k : \lvert I_k\rvert \ge x\}}{N},
 $$
 
-plotted against $x$. It summarises a whole storm as one curve instead of one number.
+returned as `(levels, prob)` on `n_points` levels (100 by default) spanning the non-zero range, on a log grid unless the range is narrow; plot `prob` against `levels`. It summarises a whole storm as one curve instead of one number.
 
 **Return period** (`future.metrics.exceedance.return_period`, WP4, planned). The expected recurrence interval of a GIC level. By the usual definition it is the reciprocal of the annual rate of events that exceed the level; the stub does not fix an estimator, and the roadmap schedules multi-signal and per-substation exceedance maps for 0.5.0.
 
@@ -57,7 +57,7 @@ The roadmap says the {term}`THD` function follows IEEE 519-2014, with DC exclude
 
 ### A worked reading of the thermal output
 
-The thermal example of [chapter 06](06_devices.md) (100 A switched on after one hour, 60 s steps, six hours) gives a peak hot-spot of 117.6 degC. That one number is already informative: it is 122.4 degC below the 240 degC 8-hour limit, so on this transformer and this load a 100 A step is not a thermal threat. The same series also supports a duration statement: the hot-spot first exceeds 100 degC at 1.02 h and stays above it for the remaining 300 minutes. A planner reading the two together learns more than from the peak alone, which is what the planned `hotspot_proxy` and `summary_stats` are meant to automate for a whole catalogue of storms.
+The thermal example of [chapter 06](06_devices.md) (100 A switched on after one hour, 60 s steps, six hours) gives a peak hot-spot of 117.6 degC. That one number is already informative: it is 122.4 degC below the 240 degC 8-hour limit, so on this transformer and this load a 100 A step is not a thermal threat. The same series also supports a duration statement: the hot-spot first exceeds 100 degC at 1.02 h and stays above it for the remaining 300 minutes. A planner reading the two together learns more than from the peak alone, which `summary_stats` gives for the GIC series and the planned `hotspot_proxy` is meant to give for temperature for a whole catalogue of storms.
 
 ## Parameters
 
@@ -102,7 +102,7 @@ summary_stats(gic)
 
 | Item | Location | Status | Tests |
 |---|---|---|---|
-| `summary_stats` | `geopulse.metrics.gic` | in review (shibaji7/geopulse#9) | `tests/unit/test_metrics/test_gic.py` (a skipped placeholder) |
+| `GICStats`, `summary_stats`, `exceedance_curve` | `geopulse.metrics.gic` | implemented | `tests/unit/test_metrics/test_gic.py` |
 | `compute_thd` | `geopulse.metrics.thd` | in review (shibaji7/geopulse#10) | none yet |
 | `extract_harmonics`, `compute_thd` | `geopulse.devices.harmonics` | in review (shibaji7/geopulse#10) | none yet |
 | `return_period` | `geopulse.future.metrics.exceedance` | planned (WP4) | `tests/unit/test_future.py` |

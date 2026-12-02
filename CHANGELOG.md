@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SolverResult.metadata["voltage_source_currents_A"]`. A singular system (no
   earth path, or a loop made only of voltage sources) raises `TopologyError`.
   Still DC: reactive elements are planned.
+- **GIC metrics** (`geopulse.metrics.gic`): `summary_stats` returns a
+  `GICStats` (peak, RMS, the 50th/90th/99th percentiles of `|x|` with the 90th
+  following NERC GIC-90, the finite-sample count, and the time above each
+  threshold); `exceedance_curve` returns the empirical `P(|X| >= x)` of
+  Pulkkinen et al. (2012) on a log or linear grid. NaN and inf samples are
+  dropped.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of
