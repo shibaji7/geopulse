@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0a1] - 2026-12-01
+
+The foundations release. Typed errors, standard logging and layered TOML
+parameters with provenance and a publication policy; Python 3.11 or newer.
+The documentation site is rebuilt around nine theory chapters. New: an MNA
+solver with ideal voltage sources, railway track circuits, GIC statistics and
+exceedance curves, FFT harmonics and IEEE 519 THD, time-series plots and
+DC-equivalent circuit schematics. Planned features live in `geopulse.future`.
+Breaking changes are listed below; still alpha.
+
 ### Added
 - **MNA solver** (`geopulse.solver.mna`): `solve_mna`, `MNASolver` and
   `VoltageSource` extend NAM with ideal voltage sources (zero-impedance
@@ -301,6 +311,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invalid layers and distributions raise `DataError` (still a `ValueError`).
 - The default log level is `WARNING` (it was `INFO`).
 
+### Changed
+- All example scripts use `apply_style()` and `save()`, take their colours
+  from `PALETTE`, and write to the git-ignored `outputs/examples/` instead of
+  the tracked `examples/output/`. Five example docstrings now state their
+  question, input and expected result.
+- The pre-push documentation hook builds with `-W`, so a new Sphinx warning
+  fails the push, and clears stale generated API pages first.
+- **Minimum numpy raised from `>=1.24` to `>=2.0`** (`pyproject.toml`,
+  `environment.yml`, `environment-minimal.yml`). Fixes issue #21:
+  `ResistiveBlocker.inject_gic` calls `numpy.trapezoid`, which was
+  introduced in numpy 2.0. The previous floor advertised compatibility
+  with numpy 1.24–1.26 but the device model crashed at runtime on
+  those versions. Bumping the floor removes the false advertisement and
+  matches the "no back-compat shims when we can just change the code"
+  project preference.
+- CI: a pull request runs the macOS tests on Python 3.13 only (pushes to
+  `main` still run all three systems and three Python versions), and a new
+  push to a pull request cancels its outdated run. `schemdraw` is in `[dev]`
+  so the circuit-schematic tests run in CI.
+
 ### Removed
 - **pyyaml** is no longer a dependency; the core is `numpy`, `scipy`,
   `matplotlib` and `h5py`. The YAML files that remain in the repository are
@@ -334,24 +364,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   itself shows 0.00 A GIC for both under both field orientations;
   this change only enables visualisation code to place them on
   network maps.
-
-### Changed
-- All example scripts use `apply_style()` and `save()`, take their colours
-  from `PALETTE`, and write to the git-ignored `outputs/examples/` instead of
-  the tracked `examples/output/`. Five example docstrings now state their
-  question, input and expected result.
-- The pre-push documentation hook builds with `-W`, so a new Sphinx warning
-  fails the push, and clears stale generated API pages first.
-- **Minimum numpy raised from `>=1.24` to `>=2.0`** (`pyproject.toml`,
-  `environment.yml`, `environment-minimal.yml`). Fixes issue #21:
-  `ResistiveBlocker.inject_gic` calls `numpy.trapezoid`, which was
-  introduced in numpy 2.0. The previous floor advertised compatibility
-  with numpy 1.24–1.26 but the device model crashed at runtime on
-  those versions. Bumping the floor removes the false advertisement and
-  matches the "no back-compat shims when we can just change the code"
-  project preference.
-
-### Fixed
 - `network.helpers.evaluate_field_at_branch_midpoints` no longer
   produces `NaN` for every branch when *any* node in the network has
   `NaN` coordinates (issue #23). The local-projection origin now
