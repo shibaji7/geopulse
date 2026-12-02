@@ -282,6 +282,9 @@ class PowerGridNetwork(ConductorNetwork):
 
         V_th = np.zeros(n_b, dtype=np.float64)
         for k, db in enumerate(active):
+            if not db.get("coupled", True):
+                # Shorter than the reader's minimum line length: no source.
+                continue
             ll_from = self._latlon_by_row.get(db["from_row"])
             ll_to = self._latlon_by_row.get(db["to_row"])
             if ll_from is None or ll_to is None:
@@ -298,6 +301,26 @@ class PowerGridNetwork(ConductorNetwork):
             L_E_m = N * float(np.cos(np.radians(phi_mid_deg))) * dlon_rad
             V_th[k] = ex[k] * L_E_m + ey[k] * L_N_m
         return V_th
+
+    @classmethod
+    def from_psse(cls, raw_path: str, gic_path: str, **kwargs: object) -> "PowerGridNetwork":
+        """Load a network from a PSS/E ``.raw`` case and its ``.gic`` file.
+
+        Parameters
+        ----------
+        raw_path, gic_path : str
+            The PSS/E v33 case and its version-3 GIC data file.
+        **kwargs
+            Passed to :func:`geopulse.io.psse_gic.read` (``rg_rule``,
+            ``rg_ohm``, ``min_line_length_km``).
+
+        Returns
+        -------
+        PowerGridNetwork
+        """
+        from geopulse.io.psse_gic import read as read_psse_gic
+
+        return cls(read_psse_gic(raw_path, gic_path, **kwargs))  # type: ignore[arg-type]
 
     @classmethod
     def from_file(cls, path: str) -> "PowerGridNetwork":

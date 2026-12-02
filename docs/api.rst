@@ -152,6 +152,7 @@ I/O
    geopulse.io
    geopulse.io.hdf5
    geopulse.io.matpower
+   geopulse.io.psse_gic
    geopulse.io.iaga2002
 
 Metrics

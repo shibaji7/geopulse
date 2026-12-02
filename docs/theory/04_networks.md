@@ -4,7 +4,7 @@
 **Alpha release: check before you use it.** GeoPulse is {term}`alpha software <alpha release>`: the equations, parameter values and results in these pages are not independently verified, some parameters are placeholders, and the models and API **will change in future versions**.
 :::
 
-> **Status:** partly implemented (power grid, pipeline, railway, helpers); planned (cable, graph utilities, standalone Thevenin) · **Code:** `geopulse.network`, `geopulse.geo`, `geopulse.io.matpower` · **Next stage:** [05 The NAM solver](05_solver.md)
+> **Status:** partly implemented (power grid, pipeline, railway, helpers); planned (cable, graph utilities, standalone Thevenin) · **Code:** `geopulse.network`, `geopulse.geo`, `geopulse.io.matpower`, `geopulse.io.psse_gic` · **Next stage:** [05 The NAM solver](05_solver.md)
 
 ## The question
 
@@ -44,6 +44,16 @@ With branch conductance $g_{ij}=1/R_{ij}$, the network admittance matrix has $Y_
 {py:class}`~geopulse.network.powergrid.PowerGridNetwork` reads a MATPOWER file with the GMD extension through {py:func}`~geopulse.io.matpower.read_matpower_gmd`. It reads only the pieces a GIC calculation needs: the DC nodes (`gmd_bus`) with their grounding conductance, the DC branches (`gmd_branch`) with resistance and length, and the latitude and longitude of each AC bus. It is a narrow parser for files like `epri21.m`, not a general MATPOWER reader. The EPRI21 case has 27 DC nodes, 37 in-service branches and 8 grounded nodes (the substations `dc_sub1` to `dc_sub8`).
 
 The DC node ids are the 1-based row positions in `gmd_bus`, not AC bus numbers, and `dc_sub` nodes inherit their coordinates from the AC buses they are joined to by zero-length transformer branches. Two nodes cannot do that: Substation 1 (its generator transformer is omitted) and Switching Station 7 (no transformer). They fall back to the coordinates in Horton (2012) Table I, which matter only for drawing a map because no current flows through either.
+
+### Power grids from PSS/E and GIC files
+
+Larger synthetic grids (UIUC150, ACTIVSg200, ACTIVSg500, ACTIVSg2000 from Texas A&M) are published as a PSS/E v33 `.raw` case plus a version-3 `.gic` file, with no DC network in them. {py:func}`~geopulse.io.psse_gic.read` builds one with the rules PowerWorld Simulator uses, as ported from PowerModelsGMD.jl, and returns the same case object as the MATPOWER reader, so `PowerGridNetwork.from_psse(raw, gic)` works like `from_file`.
+
+Every DC element is a three-phase equivalent: resistances are per-phase values divided by 3 and currents are three times the per-phase current. Each substation gets a grounded node and each AC bus an ungrounded one. A line's DC resistance is $R_{pu} Z_{base}/3$; lines shorter than 1 km get no induced voltage. A grounded-wye winding joins its bus to the substation neutral; an autotransformer is a series winding (high bus to low bus) plus a common winding (low bus to neutral); delta windings carry no DC. When the `.gic` file gives no winding resistance, it comes from the AC resistance, split equally between the windings in per unit. A blank vector group is assumed from the voltages and whether the low side is a generator or load bus (a 500/13.8 kV generator transformer is YNd, a 500/230 kV unit is an auto), and a generator at 30 kV or more with no step-up transformer gets an implicit one.
+
+A substation with no grounding resistance in the file gets an assumed one (`rg_rule`): by default the regression PowerModelsGMD fits to PowerWorld's estimate from the substation's bus count and highest voltage. Every assumption is recorded in `case.meta["assumptions"]`, flagged on the node (`rg_status`), and announced once with an `AssumptionWarning`. {py:func}`~geopulse.io.psse_gic.effective_gic` turns a solution into PowerWorld's per-phase effective transformer GIC.
+
+On UIUC150 (`benchmarks/uiuc150/`), with PowerWorld's own grounding values, all 150 bus voltages, 157 line flows and 60 effective transformer currents agree with PowerWorld 23 to within 0.25 %. With the default regression the worst errors are about 4 % (voltages) and 1.6 % (currents); with a flat 0.1 Ω they exceed 100 %, so the grounding assumption dominates the answer.
 
 ### Pipelines and the DSTL
 
@@ -162,6 +172,7 @@ Bad inputs raise {py:class}`~geopulse.exceptions.DataError` (non-positive pipeli
 | `Node`, `Branch`, `ConductorNetwork` | `geopulse.network.base` | `tests/unit/test_network/test_base.py` |
 | power grid | `geopulse.network.powergrid` | `tests/unit/test_network/test_powergrid.py` |
 | MATPOWER-GMD reader | `geopulse.io.matpower` | `tests/unit/test_io/test_matpower.py` |
+| PSS/E + GIC reader | `geopulse.io.psse_gic` | `tests/unit/test_io/test_psse_gic.py`, `tests/integration/test_uiuc150_benchmark.py` |
 | pipeline (DSTL) | `geopulse.network.pipeline` | `tests/unit/test_network/test_pipeline.py` |
 | projections and WGS84 radii | `geopulse.geo` | `tests/test_geo.py` |
 | blockers, ties, open lines, field sampling | `geopulse.network.helpers` | `tests/unit/test_network/test_helpers.py` |
