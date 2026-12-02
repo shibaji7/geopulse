@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **MNA solver** (`geopulse.solver.mna`): `solve_mna`, `MNASolver` and
+  `VoltageSource` extend NAM with ideal voltage sources (zero-impedance
+  connections, forced potentials), solving the augmented system
+  `[[G, B^T], [B, 0]] [V, I_vs] = [J, V_s]`. With no sources it reduces to NAM
+  bit for bit. Source currents are reported in
+  `SolverResult.metadata["voltage_source_currents_A"]`. A singular system (no
+  earth path, or a loop made only of voltage sources) raises `TopologyError`.
+  Still DC: reactive elements are planned.
 - **Documentation site.** A new landing page, nine theory chapters
   (`docs/theory/01..09`, every code snippet run), a glossary of terms and
   symbols linked with the `{term}` role, a reference list, a gallery of

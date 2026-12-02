@@ -4,7 +4,7 @@
 **Alpha release: check before you use it.** GeoPulse is {term}`alpha software <alpha release>`: the equations, parameter values and results in these pages are not independently verified, some parameters are placeholders, and the models and API **will change in future versions**.
 :::
 
-> **Status:** implemented (NAM / LPm); in review (MNA solver, shibaji7/geopulse#13); planned (SPICE bridge, sparse solver) · **Code:** `geopulse.solver` · **Next stage:** [06 Devices](06_devices.md)
+> **Status:** implemented (NAM / LPm; MNA with ideal voltage sources); planned (MNA reactive elements, SPICE bridge, sparse solver) · **Code:** `geopulse.solver` · **Next stage:** [06 Devices](06_devices.md)
 
 ## The question
 
@@ -153,13 +153,13 @@ Wrong array shapes raise {py:class}`~geopulse.exceptions.ShapeMismatchError`; an
 | `solve_nam`, `NAMSolver` | `geopulse.solver.nam` | `tests/unit/test_solver/test_nam.py` |
 | `Solver`, `SolverResult` | `geopulse.solver.base` | `tests/unit/test_solver/test_nam.py` |
 | Horton (2012) Table VII benchmark | `benchmarks/horton2012/`, `examples/case_studies/case_23_horton_benchmark.py` | `tests/integration/test_nam_benchmark.py` |
-| MNA solver (reactive elements, ideal sources) | `geopulse.solver.mna` (stub; in review, shibaji7/geopulse#13) | none yet |
+| MNA solver with ideal voltage sources: `solve_mna`, `MNASolver`, `VoltageSource` | `geopulse.solver.mna` | `tests/unit/test_solver/test_mna.py` |
 | SPICE bridge (nonlinear transient) | `geopulse.future.solver.pyspice_bridge` (stub, WP3) | none yet |
 | sparse solve | `geopulse.future.solver.sparse` (stub, WP2) | none yet |
 
 ## Assumptions and limits
 
-- **It is DC and single-phase.** The equation is real and resistive. Reactive elements, multi-phase detail and transients belong to the {term}`MNA` solver, which is a stub here ({py:class}`~geopulse.exceptions.NotImplementedYetError`, work package WP3; an implementation is in review in shibaji7/geopulse#13), and to the SPICE bridge (WP3).
+- **It is DC and single-phase.** The equation is real and resistive. The {term}`MNA` solver adds ideal voltage sources (zero-impedance connections and forced potentials; with none it reduces to NAM exactly) but is still DC; reactive elements, multi-phase detail and transients are planned for it and for the SPICE bridge (WP3).
 - **The solve is dense.** The matrix is symmetric positive definite and so admits a Cholesky or sparse solve, but the code uses a dense `numpy.linalg.solve`, which scales as the cube of the node count. That is instant for EPRI21 and will not suit a continental network; the sparse solver is a stub (WP2).
 - **One snapshot at a time.** `NAMSolver.solve` takes one `V_th` vector. The superposition above makes a time series cheap, but only for a fixed network.
 - **A floating piece is an error.** A connected sub-network with no earth path gives a singular matrix and raises {py:class}`~geopulse.exceptions.TopologyError` (exit code 3). The solver does not check conditioning, so a very weakly earthed network is solved without comment.
