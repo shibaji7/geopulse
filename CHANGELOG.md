@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0a3] - 2026-12-02
+
+Reads PSS/E + GIC network files, so grids larger than EPRI21 (UIUC150 and
+the ACTIVSg cases) can be solved; validated against PowerWorld 23 on UIUC150.
+
 ### Added
 - `geopulse.io.psse_gic`: read a PSS/E v33 `.raw` case and its version-3 `.gic`
   file into the DC (GIC) network, with PowerWorld's rules as ported from
